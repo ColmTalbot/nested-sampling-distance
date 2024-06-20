@@ -1,0 +1,85 @@
+\section{A sufficient test statistic}
+
+\subsection{KL Divergence}
+
+At each iteration we have samples i.i.d.~
+\begin{equation}
+    \{\theta_{i}\} \sim \pi(\theta)_{{\cal L} > {\cal L}_{\star}}
+\end{equation}
+and we want to draw a new sample $\varphi$ from the same distribution.
+Instead we have
+\begin{equation}
+    \varphi \sim p(\theta | \theta_{j})
+\end{equation}
+where we've explicitly conditioned on the {\em randomly chosen} live point $\theta_{j}$ used as the start point of the MCMC.
+A necessary and sufficient condition to ensure unbiased recovery we want to establish that
+\begin{equation}
+    p(\theta | \theta_{j}) = \pi(\theta)_{{\cal L} > {\cal L}_{\star}} \quad \forall \theta_{j}.
+\end{equation}
+An equivalent statement is that we require
+\begin{equation}
+    D_{\rm KL}(\pi_{{\cal L}_{\star}} || p(\theta | \theta_{j})) = 0,
+\end{equation}
+i.e., the Kullback-Leibler divergence between the two distributions vanishes.
+
+Following~\citeauthor{PerezCruz2008}, we can estimate the KL divergence using samples from two distributions
+\begin{equation}\label{eq:perez-cruz}
+    \hat{D}_{\rm KL} (P||Q)
+    = \frac{1}{n} \sum_{i=1}^{n} \log \frac{\hat{p}_k (x_i)}{\hat{q}_k (x_i)}
+    = \frac{d}{n} \sum_{i=1}^{n} \log \frac{r_k (x_i)}{s_k (x_i)} + \log \frac{m}{n - 1}.
+    % \hat{D}_{\rm KL} = 
+\end{equation}
+Here, $x_{i}$ are the $n$ samples from $P$, and there are $m$ samples from $Q$, and $d$ is the dimensionality of the distributions.
+The quantities $r_{k}$ and $s_{k}$ are the distance to the $k$th nearest neighbour of $x_i$ in $P$ and $Q$ respectively.
+
+For our case, we set $n=2$, $m=1$, $k=1$, and $x_{i}=\theta_{j}$.
+We denote the second sample from $\pi$ as $\theta_{l}$.
+% Since we assume the $\theta_{i}$ are i.i.d., we repeat this will all $\theta_{l} \neq \theta_{j}$
+The approximation then reduces to a per-iteration approximation to the KL divergence
+\begin{equation}\label{eq:per-iteration-divergence}
+    \hat{D}^{\rm it}_{\rm KL} (\pi_{{\cal L}_{\star}}||p_{\rm it})
+    % = \frac{d}{N_{\rm live} - 1} \sum_{l \neq j} \log \left( \frac{||\theta_{j} - \theta_{l}||}{||\theta_{j} - \varphi||} \right).
+    = d\, \log \left( \frac{||\theta_{j} - \theta_{l}||}{||\theta_{j} - \varphi||} \right).
+\end{equation}
+
+This quantity will not be close to zero for any given iteration, however, we can get improved resolving power by averaging over many iterations.
+For some range of iterations of the sampler we can write the distribution of live points averaged over iterations $[\alpha, \beta]$ as
+\begin{equation}
+    \pi_{[\alpha, \beta]} = \frac{1}{\beta - \alpha} \sum_{\omega=\alpha}^{\beta} \pi_{{\cal L} > {\cal L}_{\omega}}
+\end{equation}
+and the distribution of proposed points
+\begin{equation}
+    p_{[\alpha, \beta]} = \frac{1}{\beta - \alpha} \sum_{\omega=\alpha}^{\beta} p_{\omega}.
+\end{equation}
+
+We can then estimate
+\begin{equation}
+    \hat{D}^{[\alpha, \beta]}_{\rm KL}(\pi_{[\alpha, \beta]} || p_{[\alpha, \beta]}) = \frac{1}{\alpha - \beta} \sum_{\omega=\alpha}^{\beta} \hat{D}^{\rm it}_{\rm KL} (\pi_{{\cal L}_{\omega}}||p_{\omega}).
+\end{equation}
+This can be calculated both for the full nested sampling run and for running intervals as done for insertion index tests.
+This does not admit a simple null distribution, however, we can estimate the variance in our estimator as a straightforward sample variance.
+We can then verify that at no point during the sampling did the KL divergence exceed more than a few standard deviations.
+
+\subsection{Relation to the distance insertion index}
+
+It would be nice to have a simple prescription for calculating a p-value to evaluate the performance as with the insertion index test.
+
+We being by revisiting Eq.~\ref{eq:per-iteration-divergence} with a redefinition of the distance such that
+\begin{equation}
+    \{||\theta_{j} - \theta_{l}||\} + \{||\theta_{j} - \varphi||\} = e^{1, 2, 3, \dots, N_{\rm live}}
+\end{equation}
+with the ordering maintained ({\color{red} is this possible, is it just a reparameterization?}).
+Given the insertion index $K$ of $\varphi$ we can write
+\begin{equation}
+    \hat{D}^{\rm it}_{\rm KL} (\pi_{{\cal L}_{\star}}||p_{\rm it}) = \frac{d}{N_{\rm live} - 1} \sum^{N_{\rm live}}_{l \neq K} l - K = \frac{d\,N_{\rm live}\left( N_{\rm live} + 1 - 2 K \right)}{2(N_{\rm live} - 1)}.
+\end{equation}
+If $K \sim U(1, N_{\rm live})$ we can see that $\left< \hat{D}^{\rm it}_{\rm KL} \right> = 0$, i.e., if the analysis passes the distance insertion index test then the analysis is unbiased.
+The p-value using the distance insertion index provides an approximate as our test statistic for the KL divergence calcualtion.
+
+\subsection{Non-MCMC based proposals}
+
+The above derivation focuses on the specific case of a sampler that uses MCMC evolution of a current live point.
+However, many nested sampling algorithms work by building up a generative density estimate of $\pi_{{\cal L} > {\cal L}_{\star}}$ and then draw samples directly from that proposal distribution~\citep{Feroz2009, nessai, Williams2021}.
+In this case, independence of the new point is more likely to be guaranteed, however, insufficient coverage of the full remaining prior volume or unequal weighting can cause biased estimation.
+For these proposal methods we can once again begin with Eq.~\ref{eq:perez-cruz} and this time set $n=N_{\rm live}$ and $m=k=1$ to estimate $\hat{D}^{\rm it}_{\rm KL} (\pi_{{\cal L}_{\star}}||p_{\rm it})$.
+While this method could be used for the MCMC based approach, it will provide a less precise estimate.

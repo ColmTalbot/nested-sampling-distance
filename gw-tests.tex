@@ -1,0 +1,180 @@
+
+\section{Gravitational-wave specific examples}\label{sec:demonstration-gw}
+
+{\color{red} NEEDS CITES.}
+The nascent field of gravitational-wave astronomy promises to reveal previously inaccessible phenomena and in the approximately six years since the announcement of direct detection of gravitational waves from a binary black hole merger we are already seeing hints of this.
+Extracting astrophysical information from single events and populations relies on Bayesian inference and nested sampling is a population choice for performing these analyses.
+Gravitational radiation manifests as a travelling distortion in spacetime that causes the distance between freely falling objects to oscillate.
+
+Gravitational-wave detectors leverage this by measuring the change in length of interferometer arms due to the passage of gravitational waves, typically reported as dimensionless strain.
+For short periods (${\cal O}({\rm seconds-minutes})$), the noise in gravitational-wave interferometers is approximately stationary and Gaussian and so we analyze the data in the frequency domain as the Fourier transform diagonalizes the noise covariance matrix.
+In this case, we model the frequency-domain residual (data $d$ - signal model $h$) using the Whittle likelihood
+\begin{equation}
+    \ln{\cal L}(\tilde{d} | \theta, S) \sim - \sum_{i} \frac{2}{T} \frac{|\tilde{d}(f_{i}) - \tilde{h}(f_{i}, \theta))|^2}{S(f_{i})}.
+\end{equation}
+Here $\theta$ are parameters describing the signal model, $T$ is the duration of the signal analyzed, $S$ is the noise power spectral density, and $\tilde{.}$ indicates a quantity in the frequency-domain.
+In principle, one can introduce additional parameters describing the power spectral density, but we will neglect that possibility in this work~\citep[see, e.g.,][]{Littenberg2015}.
+One can combine the data from multiple interferometers by multiplying likelihoods assuming that the noise in each detector is independent.
+This is a fairly safe assumption with the current sensitivity of interferometers.
+
+\subsection{Compact binary coalescences}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{cbc_comparison_intrinsic.pdf}
+    \caption{
+        Intrinsic parameters inferred for our binary black hole simulation.
+        From top to bottom these are the chirp mass of the binary, the mass ratio, the projections of the two black hole spins onto the orbital angular momentum, and the projections of the two black hole spins onto the orbital plane.
+    }
+    \label{fig:cbc-intrinsic}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{cbc_comparison_extrinsic.pdf}
+    \caption{
+        Extrinsic parameters inferred for our binary black hole simulation.
+        From top to bottom (left to right) these are the merger time at the LIGO Hanford interferometer, two angles describing the position on the sky, and the angle between the binary angular momentum and the line-of-sight vector between Earth and the source.
+    }
+    \label{fig:cbc-extrinsic}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{cbc_comparison_phasing.pdf}
+    \caption{
+        Azimuthal parameters inferred for our binary black hole simulation.
+        From top to bottom (left to right) these are the polarization phase, the difference between the polarization and orbital phase, the azimuthal angle between the total and orbital angular momentum, and the azimuthal angle between the in-plane components of the two black hole spins.
+    }
+    \label{fig:cbc-phasing}
+\end{figure}
+
+The first gravitational-wave specific simulation we consider is a simulated binary black hole merger.
+Unlike many astronomical problems, we have exquisite models for the expected signal from the coalescence of a quasi-circular black hole binary from the post-Newtonian expansion and numerical relativity simulations.
+In addition to these, we have slightly lower (but still very high) fidelity ``approximants'' which can be evaluated quickly enough for use by stochastic samplers.
+For our demonstration, we use the state-of-the-art {\tt IMRPhenomXPHM} waveform approximant~\citep{Pratten2021}.
+
+The gravitational-wave emission from a quasi-circular binary black hole merger is completely defined by eight ``intrinsic'' parameters, one mass and one three-dimensional angular momentum (spin) for each object.
+For a binary containing neutron stars, we typically include one additional tidal deformability parameter for each neutron star.
+To compute the strain in a detector due to this signal, we need to include a further seven ``extrinsic'' parameters, four parameters to uniquely locate the source in spacetime and three Euler angles to describe the relative orientation of the binary and the detector.
+There are efficient methods known to marginalise the likelihood over some of the extrinsic parameters, in the analysis presented here, we marginalise over the distance to the source.
+We use the same parameterization of the remaining extrinsic parameters as~\cite{Ashton2021}.
+For more details, and the prior distribution we choose, see Appendix~\ref{app:gw-prior}.
+
+% Since real gravitational-wave detectors are not ideal systems, we also require parameters to describe the transfer function between the induced strain and the observed photo-diode readout, there are typically twenty of these calibration parameters per interferometer included in analyses by the LIGO/Virgo/Kagra collaborations.
+% For signals observed with three interferometers, there are typically $\approx 75$ free parameters in the model.
+
+% As usual, we show our sampling diagnostic figure for our three proposal sets in Figure~\ref{fig:cbc-stats}.
+% The distributions of lifetimes are all consistent with the null hypothesis, thus the simulations all pass our initial sanity test.
+
+We perform our analyses with 1000 live points, 400 MCMC steps for the {\rm Dynesty} proposal method, and a target acceptance of 30 steps per chain for the other methods.
+The evidence inferred in each case is entirely consistent.
+In Figures~\ref{fig:cbc-intrinsic},~\ref{fig:cbc-extrinsic}, and~\ref{fig:cbc-phasing} we show the one- and two-dimensional marginal posterior distributions for the fourteen sampled parameters divided into logical sets for our four proposal methods.
+While the four methods are generally in good agreement, we highlight several subtle differences, mostly relating to posteriors with a large amount of support close to the edge of the prior.
+
+In particular, we note that the {\rm Dynesty} proposal has visibly less support at the edges of the prior for mass ratio $q$ and planar spin components $\chi_{\perp}$ (Figure~\ref{fig:cbc-intrinsic}).
+This failure to explore regions where the likelihood has significant support at the edge of the prior volume is similar to the bias seen with the Rosenbrock function and indicates a generic failure mode of this proposal mechanism.
+
+The other main difference can be seen in Figure~\ref{fig:cbc-phasing} where we show the posterior distribution for four azimuthal parameters.
+These parameters are often poorly measured, contain multiple degenerate modes, and are explored with periodic boundary conditions.
+In particular, there is one mode that appears to have more support for the {\rm Dynesty} method than the other proposal methods in $\delta\phi$ and $\phi_{\rm JL}$.
+This is consistent with the ellipsoid-based proposal functions performing worse on our bimodal toy models.
+
+
+\subsection{Unmodelled bursts}
+
+In addition to compact binary coalescences where high-fidelity waveform templates are available, gravitational-wave detectors may also observe additional sources for which we do not have a good model.
+Examples of such models include the coalescences of highly-eccentric binaries, emission from asymmetric supernova explosions, or evaporation of cosmic strings which are commonly referred to as ``bursts''.
+There are two algorithms primarily used for Bayesian analyses of potential burst sources.
+
+The {\tt BayesWave} algorithm uses a reversible-jump MCMC algorithm to fully characterise the signal with a variable number of Morlet-Gabor (sine-Gaussian) wavelets~\citep{Cornish2015}.
+This model is very flexible and can characterise relatively long-duration signals arbitrary well.
+Using nested sampling to characterize trans-dimensional models has not been widely adopted, although examples exist~\citep[e.g.,][]{Brewer2014}.
+Given the number of possible parameters and prior volume typically employed by {\tt BayesWave}, nested sampling is likely to be prohibitively expensive for such models.
+
+Additionally, there is the Omicron LALInference Burst ({\tt oLIB}) algorithm that characterises the source as a single sine-Gaussian wavelet~\citep{Lynch2015}
+\begin{align}
+    h_{+}(t) &= A e^{-\frac{(t - t_{0})^2}{\tau^2}}\cos\left(2\pi f_{0} (t - t_{0}) - \phi_{0}\right). \\
+    h_{\times}(t) &= \epsilon A e^{-\frac{(t - t_{0})^2}{\tau^2}}\sin\left(2\pi f_{0} (t - t_{0}) - \phi_{0}\right).
+\end{align}
+This model has four intrinsic parameters: the amplitude $A$, the frequency of the sinusoid $f_{0}$, the damping time $\tau$, and the eccentricity $\epsilon$.
+There are five additional extrinsic parameters required to define the observed template: a reference time $t_{0}$, taken to be the time of the peak strain, a reference phase parameter $\phi_0$, two parameters describing the sky location, and the polarization of the source $\psi$.
+To evaluate the template, we use the implementation in {\tt oLIB}.
+% Since the model is purely phenomenological, there is no need to account for interferometer calibration uncertainties when using this sine-Gaussian wavelet model.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{burst_comparison_corner_intrinsic.pdf}
+    \caption{
+        One- and two-dimensional posterior probability distributions for the intrinsic parameters for our burst simulation.
+        See the full text for a description of the parameters.
+    }
+    \label{fig:burst-corner-intrinsic}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{burst_comparison_corner_extrinsic.pdf}
+    \caption{
+        One- and two-dimensional posterior probability distributions for the extrinsic parameters for our burst simulation.
+        See the full text for a description of the parameters.
+    }
+    \label{fig:burst-corner-extrinsic}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{burst_mixing_fraction.pdf}
+    \caption{
+        The fraction of samples in each of the modes on the sky (see Figure~\ref{fig:burst-corner-extrinsic}) for our burst simulation.
+        The different colours show four independent realisations of the analysis on the same data.
+        For perfect sampling, there should be approximately the same fraction of samples in each mode for each colour.
+    }
+    \label{fig:burst-mixing-fraction}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{burst_eccentricity_comparison.pdf}
+    \caption{
+        The cumulative distribution function for the ellipticity parameter of the burst simulation for each of our sampling methods for five independent analyses.
+        For robust sampling, these curves should be similar for each colour.
+    }
+    \label{fig:burst-eccentricity-comparison}
+\end{figure}
+
+We simulate a sine-Gaussian burst within stationary Gaussian noise coloured to the anticipated design sensitivity of Advanced LIGO/Virgo.
+We use the same sampler settings as for the binary black hole analysis.
+% For all analyses we use 100 live points and set the length of the MCMC chain to be $10\times$ the estimated auto-correlation time.
+
+% In Figure~\ref{fig:burst-stats} we show the length of each MCMC chain, the number of accepted steps and the lifetime of the point removed from the live pool at each iteration.
+% Each method performed similarly well in terms of the distribution of lifetimes (all three are consistent with the expected distribution with healthy p-values).
+% There are minor differences in the distribution of the accepted number of jumps per chain, with the ensemble proposals most narrowly peaked.
+% We note that the most efficient sampling configuration (shortest average MCMC length) was using only the ensemble proposals, the three methods proposed a total of 2.8, 4.4, and 3.3 million points respectively.
+% The natural logarithm of the evidence is $120.1 \pm 0.6$, $119.7 \pm 0.6$, and $119.4 \pm 0.6$ which are each consistent within the expected uncertainty.
+
+In Figures~\ref{fig:burst-corner-intrinsic} and~\ref{fig:burst-corner-extrinsic} we show the one- and two-dimensional posterior probability densities for the nine parameters describing the system.
+For this model, there are significantly more modes in the sky than for binary black hole signals, this is due to the shorter lifetime of the signal in the observing band leading to increased uncertainty.
+
+The most pronounced difference in Figure~\ref{fig:burst-corner-intrinsic} is between the {\rm Dynesty} method and the others with the former having support for larger amplitudes and larger eccentricity.
+This is related to the difference in the inferred sky position and the polarization phase as these parameters determine the amplitude of the signal seen in each interferometer.
+We additionally note that the posterior for the peak frequency is marginally more constrained for the ellipsoid-based proposal methods than those with ensemble proposals.
+Once again, we notice that the ellipsoid-based proposal functions show differences compared to the ensemble-based proposals for parameters that have significant support near the prior boundary and/or multiple modes.
+% While the three methods are generally in good agreement, we note that the number of samples in the different modes of the extrinsic parameters disagree when only using the ellipsoidal proposals w.r.t.~the other configurations.
+% Additionally, there is some discrepancy for $Q$ and $\epsilon$.
+
+Since we don't have a ground truth for comparison, in this case, we can instead examine the robustness of the results with multiple realisations.
+For each sampling method, we run five faster analyses, each with 50 live points.
+For this problem, we isolate the two most problematic parameters: sky position and eccentricity.
+
+The sky position has hour clear modes in Figure~\ref{fig:burst-corner-extrinsic}, we measure the number of samples in each mode.
+For perfect sampling, we should expect the number of samples in each model to be the same for each analysis with uncertainty like $\sqrt{N}$.
+We show the number of samples in each mode for our four methods in Figure~\ref{fig:burst-mixing-fraction}.
+We find that the {\rm Ensemble + Ellipsoid} sampling is the only method that has samples in the three largest modes for each analysis and has the best consistency between simulations, the {\rm Ensemble} method performs slightly worse, while the {\rm Ellipsoid} and {\rm Dynesty} method are substantially worse than the others at exploring the multiple modes.
+
+Next, we look at the least consistently measured intrinsic parameter in Figure~\ref{fig:burst-corner-intrinsic}, the source eccentricity.
+In Figure~\ref{fig:burst-eccentricity-comparison}, we show the cumulative distribution function for this parameter for each of the sampling methods for our five realizations.
+Similarly to Figure~\ref{fig:burst-mixing-fraction}, we observe that the methods including ensemble proposals yield significantly more consistent posteriors than those that do not.
+
+
+% \subsection{Population inference}
