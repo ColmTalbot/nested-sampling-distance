@@ -1,0 +1,175 @@
+% Section 5 of the restructured paper: numerical experiments.
+
+\section{Numerical experiments}\label{sec:experiments}
+
+We test the statistics in three settings.
+Single-iteration simulations isolate the behaviour of each statistic for kernels whose properties we control exactly, including the counterexamples of Section~\ref{sec:counterexamples}.
+Full nested sampling runs on five-dimensional Gaussian targets with known evidence then show how the test behaves when failures compound across iterations, using random-walk and differential-evolution proposals.
+Finally, full runs on a circular comb of identical modes, with a kernel that depends on its start point only on short length scales, show when the multi-scale test of Section~\ref{sec:multi-scale} is needed.
+
+\subsection{Single-iteration checks}\label{sec:numerical-checks}
+
+\paragraph{Method.}
+Each replicate simulates one replacement step with $N = 100$ live points.
+We draw the start point $\theta_{j}$ and the $N - 2 = 98$ other live points independently from the target, so the live points are exactly correctly distributed, and then draw the new point from the kernel under test, $\varphi \sim K^{n}(\theta_{j}, \cdot)$.
+We use $2 \times 10^{4}$ independent replicates per case, except case F, which uses $4 \times 10^{4}$.
+The cases are:
+\begin{itemize}
+    \item \emph{Cases A--D:} the counterexamples of Section~\ref{sec:counterexamples}. The circle (circumference one) and torus are embedded in $\mathbb{R}^{2}$ and $\mathbb{R}^{4}$, mapping each angle $u$ (in turns) to $(\cos 2\pi u, \sin 2\pi u)/2\pi$. For (D), the two modes are two-dimensional Gaussians with standard deviation $0.3$ centred at $(\pm 3, 0)$, and the kernel draws a fresh point from the mode it selects;
+    \item \emph{Case E:} a uniform target in the unit ball in five dimensions, with a Metropolis random walk using an isotropic Gaussian proposal of standard deviation $0.3$; proposals outside the ball are rejected;
+    \item \emph{Case F:} the positive circle kernel with step density $1 + 0.9\cos 4\pi t$ of Section~\ref{sec:rank-only}.
+\end{itemize}
+Distances are Euclidean (chordal for the circle and torus).
+For each replicate we compute the centred score $c$ and its null variance $v$ (Section~\ref{sec:calibrated-test}) for the log score and for a Gaussian score with a fixed bandwidth ($h = 0.1$ for the circle and torus, $1$ for the bimodal target and $0.5$ for the ball).
+Treating the replicates as the window, we report $T$ and $\hat{\Delta}_{\log} \pm \hat{\sigma}$ from Eqs~\eqref{eq:t-window} and~\eqref{eq:drift-estimate}.
+We also report the Kolmogorov--Smirnov $p$-value of the distance insertion indices against the discrete uniform distribution on $\{0, \dots, N - 2\}$, with the indices randomised within each integer bin to make the distribution continuous.
+Replicates in which the chain returned its start point exactly (which only occurs in case E) are counted separately (Section~\ref{sec:never-move}); they are excluded from the log-score statistics, where they are infinite, and included in the Gaussian-score statistics.
+
+\paragraph{Results.}
+Table~\ref{tab:sufficiency-checks} shows the results, which match the analysis of Section~\ref{sec:sufficiency}.
+Examples (A) and (B), which are strongly dependent, pass every distance-based test.
+Example (C) passes the log statistic at $n = 1$ but is detected at $n = 2$.
+Example (D) at $p = 0.9$ gives a strongly negative statistic at $n = 1$, which the two-sided test rejects, and a positive one at $n = 2$.
+The random walk inside the ball is detected until the chain mixes.
+Case F, the positive kernel whose mean insertion index is exactly correct, is detected by both score statistics.
+
+\begin{table*}
+    \centering
+    \caption{Single-iteration checks. ``Repeats'' counts replicates in which the chain returned its start point; these are excluded from the log-score statistics and included in the Gaussian-score statistics. $\hat{\Delta}_{\log}$ is the drift estimate of Eq.~\eqref{eq:drift-estimate} with its standard error for $k = -\log||\cdot||$. $T$ is the standardised statistic of Eq.~\eqref{eq:t-window} (approximately standard normal if the sampler is perfect; two-sided) for the log and Gaussian scores. The final column is the KS $p$-value of the distance insertion indices. All cases use $2\times10^{4}$ replicates except F, which uses $4\times10^{4}$.}
+    \label{tab:sufficiency-checks}
+    \begin{tabular}{lrrrrr}
+        \hline
+        Case & Repeats & $\hat{\Delta}_{\log}$ & $T_{\log}$ & $T_{\rm Gaussian}$ & rank $p$ \\
+        \hline
+        A: circle, one-sided step, $n=1$ & 0 & $+0.002 \pm 0.006$ & $+0.3$ & $+0.4$ & $0.57$ \\
+        B: torus, same-sign steps, $n=1$ & 0 & $+0.002 \pm 0.003$ & $+0.7$ & $+0.6$ & $0.87$ \\
+        B: torus, same-sign steps, $n=2$ & 0 & $+0.043 \pm 0.004$ & $+14.2$ & $+21.5$ & $10^{-62}$ \\
+        C: circle, symmetric $q$, $n=1$ & 0 & $-0.007 \pm 0.006$ & $-1.1$ & $-2.1$ & $<10^{-300}$ \\
+        C: circle, symmetric $q$, $n=2$ & 0 & $+0.051 \pm 0.007$ & $+8.0$ & $+9.2$ & $10^{-16}$ \\
+        D: bimodal, $p=0.9$, $n=1$ & 0 & $-1.034 \pm 0.006$ & $-106.5$ & $-110.0$ & $<10^{-300}$ \\
+        D: bimodal, $p=0.9$, $n=2$ & 0 & $+0.821 \pm 0.008$ & $+84.5$ & $+87.1$ & $<10^{-300}$ \\
+        Random walk in 5-ball, $n=10$ & 216 & $+0.209 \pm 0.003$ & $+98.6$ & $+106.1$ & $<10^{-300}$ \\
+        Random walk in 5-ball, $n=25$ & 2 & $+0.029 \pm 0.002$ & $+14.0$ & $+12.9$ & $10^{-27}$ \\
+        Random walk in 5-ball, $n=50$ & 0 & $+0.000 \pm 0.002$ & $+0.0$ & $+0.3$ & $0.56$ \\
+        F: circle, positive $q$, $n=1$ & 0 & $+0.228 \pm 0.006$ & $+49.9$ & $+57.2$ & $<10^{-300}$ \\
+        \hline
+    \end{tabular}
+\end{table*}
+
+\subsection{Five-dimensional Gaussians}\label{sec:full-runs}
+
+\paragraph{Sampler.}
+We implemented a minimal nested sampler so that every detail of the replacement step is under our control.
+The prior is uniform on the unit hypercube in $D = 5$ dimensions and we use $N = 250$ live points.
+Each run proceeds as follows.
+\begin{enumerate}
+    \item Draw $N$ initial live points uniformly from the cube.
+    \item At iteration $\omega$, remove the live point with the lowest likelihood, which sets the threshold ${\cal L}_{\omega}$. Assign it the prior volume $X_{\omega} = e^{-\omega/N}$ and weight $(X_{\omega-1} - X_{\omega}) {\cal L}_{\omega}$, and update the evidence ${\cal Z}$ and the information $H$.
+    \item Choose the start point $\theta_{j}$ uniformly from the $N - 1$ surviving live points. The remaining $N - 2$ survivors are the other live points.
+    \item Run a Metropolis chain of fixed length $n \in \{2, 8, 32, 128\}$ from $\theta_{j}$. Each proposal is accepted if and only if it lies inside the cube and has likelihood above ${\cal L}_{\omega}$, which targets the constrained prior. The final state is the new point $\varphi$.
+    \item Record the diagnostics described below, then replace the dead point with $\varphi$.
+    \item Stop when $X_{\omega} \max {\cal L}_{\rm live} < 10^{-3} {\cal Z}$, and add the final live points with weight $X_{\omega}/N$ each.
+\end{enumerate}
+We use two proposals, both built from the other live points only, so that the start point is never in the proposal set:
+\begin{itemize}
+    \item \emph{Random walk} (RW): a Gaussian step with standard deviation in each dimension $2.38/\sqrt{D}$ times that of the other live points.
+    \item \emph{Differential evolution} (DE): following the ensemble proposal of the {\tt dynesty}~\citep{Speagle2020} sampler in {\tt Bilby}~\citep{Ashton2019}, a step $\gamma(\theta_{a} - \theta_{b})$ for two distinct points $\theta_{a}$ and $\theta_{b}$ of ${\cal C}_{\omega}$ drawn at random, with $\gamma = 1$ with probability one half, allowing jumps between modes, and otherwise $\gamma = (2.38/\sqrt{2D})\,g$ with $g$ drawn from a gamma distribution with shape 4 and scale $1/4$.
+\end{itemize}
+With the other live points held fixed, both kernels are reversible; the random walk is positive at every $n$~\citep{RudolfUllrich2013}, and both are positive at the even chain lengths used here (Lemma~2).
+Proposition~2 therefore applies.
+As a reference, an ``exact'' sampler replaces step 4 with an independent draw from the constrained prior.
+The level set of a Gaussian mixture lies inside the union of the ellipsoids $\{\theta : \log {\cal N}_{k}(\theta) > \log {\cal L}_{\omega}\}$ of its components, so we sample that union uniformly (choosing an ellipsoid in proportion to its volume and accepting with probability one over the number of ellipsoids containing the point) and keep points inside the cube and above the threshold.
+The quoted uncertainty on $\ln {\cal Z}$ is $\sqrt{H/N}$.
+
+\paragraph{Targets.}
+Each target is normalised so that the true log evidence is zero, with negligible truncation by the cube:
+a unimodal Gaussian at the centre of the cube with standard deviation $0.01$;
+a correlated Gaussian with standard deviation $0.02$ in each dimension and correlation coefficient $0.95$ between every pair of dimensions;
+and an equal-weight mixture of two Gaussians with standard deviation $0.02$, centred at $0.3$ and $0.7$ in the first dimension.
+For each target we perform eight runs with the exact sampler and eight with each proposal and chain length, 216 runs in total; each run takes between about 5000 and 11\,000 iterations.
+
+\paragraph{Diagnostics.}
+At each iteration we compute the quantities in Algorithm~\ref{alg:test}, using $B = 1000$ relabellings for the multi-scale test, and, as in Fig.~\ref{fig:flowchart}, we count a run as failing a test when $p < 0.01$.
+The log-score statistics also leave out iterations in which one of the other live points coincides with the start point, which can only happen after an earlier chain never moved and makes its log score infinite.
+For comparison we also compute the relative jump distance~\citep{Buchner2024}: the distance from $\theta_{j}$ to $\varphi$ after whitening by the covariance of the survivors, divided by the MLFriends radius.
+The radius is the largest distance from a left-out survivor to its nearest neighbour among a bootstrap resample, over 30 bootstrap rounds, and is recomputed every 20 iterations.
+We report both summaries used by \citet{Buchner2024}: the geometric mean over iterations in which the chain moved (iterations in which it did not would make the geometric mean zero), and the fraction of all iterations with RJD $> 1$, which they compare with thresholds of 1.1 and 0.7 respectively.
+Table~\ref{tab:toy-runs} summarises the whole-run results and Fig.~\ref{fig:toy-windows} shows $T_{\cal W}$ in windows.
+
+\input{toy_runs_table}
+
+\begin{figure*}
+    \centering
+    \includegraphics[width=\linewidth]{toy_drift_windows.pdf}
+    \caption{The test statistic $T_{\cal W}$ for the Gaussian score in windows of $N = 250$ iterations, for each toy target (columns), proposal (rows) and chain length (median over eight runs). Every iteration is included. The dotted line is the exact reference sampler and the dashed lines mark $|T_{\cal W}| = 2.58$, the two-sided $p = 0.01$ level for a single window.}
+    \label{fig:toy-windows}
+\end{figure*}
+
+\paragraph{Calibration.}
+For the exact sampler, no run fails the two-sided test on $T$ and $\hat{\Delta}_{\log}$ is consistent with zero.
+Across the 586 windows of these runs, $T_{\cal W}$ for the Gaussian score has standard deviation 1.07 and 8 windows exceed 2.58 in magnitude, close to the 6 expected for a standard normal variable, although one window reaches $T_{\cal W} = 5.1$.
+For the multi-scale test, 9 of the 586 windows have $p < 0.01$, and no exact run fails over the whole run.
+The per-iteration calibration of Lemma~1 therefore carries over approximately to windows in full runs, even though consecutive windows share most of their live points.
+
+\paragraph{Unimodal Gaussian.}
+With $n = 2$ and $8$ every run fails the test for both proposals.
+For the random walk, $\hat{\Delta}_{\log} = 0.41$ and $0.21$, so new points are closer to their start than independent live points by about 33 and 19 per cent in geometric mean.
+With $n = 32$ the drift is small for both proposals ($\hat{\Delta}_{\log} = 0.010$ and $0.024$), and the test detects it in six of eight random-walk runs and all eight DE runs; with $n = 128$ both pass.
+On this simple target the random walk mixes faster than differential evolution, probably because the $\gamma = 1$ steps, which are as large as the spread of the live points, are often rejected.
+The likelihood insertion index test flags none of the dependent runs.
+For the random walk at $n = 8$ the relative jump distance passes both of its criteria (geometric mean 1.31, fraction 0.73), while for DE at $n = 8$ the fraction (0.63) falls below 0.7 although the geometric mean (1.17) passes; neither summary flags the runs at $n = 32$.
+The mean error in the log evidence is within its run-to-run scatter.
+With eight runs the scatter itself is uncertain by about 25 per cent, and only DE at $n = 2$ (0.72) clearly exceeds the quoted uncertainty of 0.25.
+
+\paragraph{Correlated Gaussian.}
+The random-walk proposal scales each dimension independently and is poorly matched to the strongly correlated target, so many of its chains never move even at $n = 128$ (29 per cent of iterations).
+Every random-walk run fails at every chain length, with $\hat{\Delta}_{\log} \approx 0.4$ even at $n = 128$.
+Here the dependence matters: the errors in the log evidence are far larger than quoted at $n = 2$ and $8$ (mean $-4.6$ and $-0.6$, with standard deviations of 8.3 and 2.1 between runs), and the scatter at $n = 32$ (0.72) clearly exceeds the quoted 0.27.
+The likelihood insertion index test flags every random-walk run at $n \le 8$ and six of eight at $n = 32$, but none at $n = 128$.
+There, the geometric-mean relative jump distance (1.43) also passes, but the fraction of jumps with RJD $> 1$ (0.61) does not, and the distance insertion index test, the score test and the count of chains that never moved all flag every run.
+Differential evolution adapts to the correlation through the differences between live points.
+It fails at $n \le 8$ and in five of eight runs at $n = 32$ ($\hat{\Delta}_{\log} = 0.024$), passes at $n = 128$, and gives an evidence consistent with the truth with the expected scatter for $n \ge 32$.
+At $n = 2$ the mean error in its log evidence is $+0.67$, with a standard error of $0.24$ over the eight runs, yet the likelihood insertion index test flags none of these runs.
+
+\paragraph{Bimodal Gaussian.}
+Every random-walk run fails at every chain length, including $n = 128$ ($\hat{\Delta}_{\log} = 0.066$).
+Fig.~\ref{fig:toy-windows} shows that, for $n = 8$, $32$ and $128$, the windowed statistic rises during the run, later for longer chains.
+For this target the likelihood level set separates into two disjoint regions after about 1400 iterations.
+The random-walk step in the first dimension is set by the spread of the other live points, which spans both modes, so a chain can still jump directly between the modes; but as each mode's region shrinks such jumps are increasingly rejected, and new points increasingly stay in the mode of their start point.
+We have not verified this mechanism in detail.
+Differential evolution can also cross between modes through its $\gamma = 1$ steps.
+It still fails at $n = 32$ ($\hat{\Delta}_{\log} = 0.079$), with a windowed statistic that is elevated from early in the run and grows slowly, but passes at $n = 128$ ($\hat{\Delta}_{\log} = 0.001$).
+By symmetry the random walk's dependence leaves the mode weights and the evidence essentially unaffected at $n \ge 8$ (posterior weight in the first mode $0.52 \pm 0.05$, $0.48 \pm 0.02$ and $0.50 \pm 0.02$ at $n = 8$, 32 and 128), consistent with independence not being strictly necessary for correct evidence estimates in every case (Section~\ref{sec:what-certified}); at $n = 2$ the mode weights scatter by $0.18$--$0.19$ for both proposals.
+The likelihood insertion index test flags every random-walk run at $n = 2$, one of eight at $n = 8$, and almost none of the DE runs, and both relative jump distance summaries pass for the random walk at $n = 128$ and for DE at $n = 32$.
+
+\paragraph{Summary.}
+In these examples the score test is approximately calibrated when the sampler is exact, detects dependence on the start point that the likelihood insertion index test and the relative jump distance often miss, and through $\hat{\Delta}_{\log}$ distinguishes large failures from small ones.
+It also distinguishes the two proposals: on the correlated and bimodal targets only differential evolution passes at $n = 128$.
+The distance insertion index test agrees closely with the score test on every target here, which is expected: these targets do not exhibit the direction-only or cancelling dependence of Section~\ref{sec:counterexamples}, so the advantage of the score test is the guarantee of Proposition~1 rather than greater power in these examples.
+The multi-scale test also agrees with the Gaussian score on almost every row.
+It flags fewer random-walk runs on the unimodal target at $n = 32$ (2 of 8, against 6), where the dependence is weak and the trials factor costs power, and more differential-evolution runs on the correlated target at $n = 32$ (7 of 8, against 5) and one run at $n = 128$.
+These targets have no structure on short scales, so we do not expect the multi-scale test to gain much here; the next example shows a case where it does.
+Whether a detected dependence biases the evidence depends on the problem: it does strongly for a poorly matched proposal on the correlated target, and not measurably for the symmetric bimodal target; for the unimodal target any effect is within the precision of eight runs.
+
+\subsection{Circular comb}\label{sec:comb}
+
+The toy targets above do not separate dependence on short and long scales, so we also use a target on which a positive kernel can be strongly dependent on a short scale only.
+The prior is uniform on a circle of circumference one, embedded in $\mathbb{R}^{2}$ as in Section~\ref{sec:numerical-checks}, and the likelihood is ${\cal L}(\theta) = \exp(\kappa \cos 2\pi M \theta)$ with $\kappa = 50$.
+This is a comb of $M$ identical, evenly spaced modes, and its evidence is the same for every $M$.
+It is a one-dimensional analogue of the eggbox likelihood commonly used to test samplers on multimodal problems~\citep[e.g.,][]{Feroz2009}.
+Writing $\theta = (m + \psi)/M$, with mode $m$ and position $\psi$ within the mode, the constrained prior is uniform on $|\psi| < a_{\omega}$ in every mode.
+The kernel takes two steps of a Gaussian random walk in $\psi$ with standard deviation $0.05\, a_{\omega}$, reflected at $\pm a_{\omega}$, and then moves the point to a uniformly random mode.
+The reflected walk is reversible, positive and always moves, and moving to a random mode is a projection, so the kernel is positive and Proposition~1 applies.
+Within each mode the chain barely moves, so it damages the evidence in the same way for every $M$, but for $M > 1$ the distance from the start to the new point is set mostly by which mode the new point lands in.
+The exact sampler instead draws $\psi$ uniformly from $(-a_{\omega}, a_{\omega})$.
+We use $N = 100$ live points, 800 iterations per run and 400 runs for each $M$, compute every test over the whole run, and calibrate the multi-scale test with $B = 500$ relabellings.
+
+Table~\ref{tab:comb} shows the results.
+Every test is calibrated for the exact sampler.
+The sticky kernel inflates the scatter in $\ln {\cal Z}$ from 0.15 to about 0.42 for every $M$.
+For $M = 1$ every distance-based test detects it, but for $M \ge 4$ the Gaussian score with the median bandwidth, which spans many modes, flags no more runs than it would for an exact sampler.
+The multi-scale test flags every run at $M = 4$ and 98 per cent at $M = 20$, where the log score flags 29 per cent and the distance insertion index test none.
+At $M = 100$ there is about one live point per mode, and no test flags more than 6 per cent of runs.
+The likelihood insertion index test and the count of chains that never moved flag no more runs than expected by chance at any $M$.
+
+\input{comb_table}

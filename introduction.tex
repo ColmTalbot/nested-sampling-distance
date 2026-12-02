@@ -1,30 +1,30 @@
 \section{Introduction}
 
-Since the introduction of the nested sampling algorithm~\citep{Skilling2004} nearly two decades ago, it has become a vital part of the toolkit employed in astrophysics~\citep{} and beyond~\citep{}.
-Specifically, in the field of gravitational-wave astronomy, nested sampling has been used to characterize both the individual observations~\citep{} and the population as a whole~\citep{}.
-In particular, the ability to robustly compute the Bayesian evidence for different models has enabled it to be used for model selection and quantifying the significance of different models and events~\citep{}.
+Since the introduction of the nested sampling algorithm~\citep{Skilling2004} over two decades ago, it has become a vital part of the toolkit employed in astrophysics and beyond~\citep[see][for a review]{Buchner2021a}.
+In gravitational-wave astronomy, for example, it is routinely used to characterise individual observations~\citep{Veitch2015, Ashton2019, Romero2020}.
+Its ability to compute the Bayesian evidence for different models also makes it a natural tool for model selection.
 Key to the uptake of the algorithm has been the development and public release of a range of implementations and extensions of the original algorithm~\citep[e.g.,][]{Feroz2009, Buchner2014a, Veitch2015, Brewer2016, Speagle2020, CPNest, Buchner2021b, Williams2021}.
 
 The nested sampling algorithm computes the Bayesian evidence ${\cal Z}$ (a.k.a., the marginal likelihood) for data $d$ given a model ${\cal M}$
 \begin{equation}
-    {\cal Z}(d | {\cal M}) = \int_{{\mathbb R}^{\rm N}} d\theta \pi(\theta | {\cal M}) {\cal L}(d | \theta, {\cal M}).
+    {\cal Z}(d | {\cal M}) = \int_{{\mathbb R}^{D}} d\theta \pi(\theta | {\cal M}) {\cal L}(d | \theta, {\cal M}).
 \end{equation}
-Here $\pi$ is the prior distribution for the $N-$dimensional space $\theta$, ${\cal L}$ is the likelihood of observing the data under our model ${\cal M}$.
-By asserting that a mapping exists from the full prior space $\theta \in {\mathbb R}^{\rm N}$ to $X \in [0, 1]$ such that
+Here $\pi$ is the prior distribution for the $D$-dimensional parameters $\theta$, and ${\cal L}$ is the likelihood of observing the data under the model ${\cal M}$.
+For each likelihood level $\lambda$, define the prior volume enclosed by that level,
 \begin{equation}
-    {\cal Z}(d | {\cal M}) = \int_{0}^{1} dX {\cal L}(d | X, {\cal M}).
+    X(\lambda) = \int_{{\cal L}(d | \theta, {\cal M}) > \lambda} d\theta\, \pi(\theta | {\cal M}),
 \end{equation}
-Explicitly, this mapping is
+i.e., the fraction of the prior mass where the likelihood exceeds $\lambda$.
+Writing ${\cal L}(X)$ for the inverse of this relation, the evidence becomes a one-dimensional integral,
 \begin{equation}
-    X = \int_{{\cal L}(d | \theta, {\cal M}) > {\cal L}(d | X, {\cal M})} d\theta \pi(\theta | {\cal M}).
+    {\cal Z}(d | {\cal M}) = \int_{0}^{1} dX\, {\cal L}(X).
 \end{equation}
-I.e., $X$ is the fraction of the prior space where the likelihood is greater than some reference value.
 The central insight of nested sampling is that one can approximate this one-dimensional integral by drawing an initial pool of ``live'' points from the full prior volume and repeatedly replacing the lowest likelihood point with a new point with a higher likelihood drawn from the prior distribution.
-The prior volume $w$ contained between each point follows a known distribution and so the integral can be approximated via numerical quadrature
+At each replacement the enclosed prior volume shrinks by a factor whose distribution is known, so the volumes $X_{i}$ can be estimated and the integral approximated by numerical quadrature
 \begin{equation}
-    {\cal Z}(d | {\cal M}) \approx \sum_{i} {\cal L}_{i} w_{i}.
+    {\cal Z}(d | {\cal M}) \approx \sum_{i} {\cal L}_{i} w_{i}, \qquad w_{i} = X_{i-1} - X_{i}.
 \end{equation}
-We note that the terms in the sum are exactly the posterior density associated with each sample.
+The terms in the sum are proportional to the posterior weight of each sample.
 A consequence of this is that nested sampling generates samples from the posterior probability distribution as a side product.
 
 Implementing this algorithm requires specifying a few things:
@@ -38,14 +38,20 @@ Implementing this algorithm requires specifying a few things:
     \item How to generate new points from the constrained prior.
     How the constrained prior is sampled is crucial to the algorithm.
     Many methods have been proposed that balance the computational efficiency with the robustness of exploration.
-    However, there are no existing tests that the new point follows the correct distribution.
-    % In this work we focus on methods that evolve one of the current live points using MCMC methods.
+    Existing tests check necessary conditions, but none guarantees that the new point is an independent draw.
 \end{itemize}
 
-In Section~\ref{sec:metrics} we summarize the likelihood insertion index test introduced in~\cite{Fowlie2020} and introduce an extension based on the distance between points.
-After this, we describe our new test statistic by approximating the KL divergence between the constrained prior and the proposal distribution at each iteration.
-% After this, we briefly review the proposal distributions implemented in {\tt dynesty} and describe a modified proposal distribution based~\cite{Goodman2010} as implemented in {\tt Bilby}.
-% Throughout, we use {\tt dynesty}~\citep{Speagle2020} with modifications as implemented in {\tt Bilby}.
-% Following this, we test the robustness of the sampling methods using the likelihood and distance insertion index tests for a range of toy problems in Section~\ref{sec:demonstration-agnostic} and problems specific to gravitational-wave astronomy in Section~\ref{sec:demonstration-gw}.
-% Finally, we summarise our findings and discuss limitations and possible extensions of the methods presented here.
-% We additionally provide several Appendices detailing additional details of our methods and results.
+In this work we focus on the widely used class of implementations that generate each new point by running a Markov chain Monte Carlo (MCMC) chain, starting from one of the current live points.
+The analysis assumes that the live points remain independent draws from the constrained prior; for a reversible chain this requires the new point to be independent of the point the chain started from, and existing tests cannot establish this.
+For example, the likelihood insertion index test of~\citet{Fowlie2020} is not guaranteed to detect a sampler that returns a tiny perturbation of a randomly chosen live point.
+Our contributions are as follows.
+We state precisely what a test of chain-based replacement should certify, and show that any score comparing the new point with the start of the chain has an exact null distribution at each iteration for any number of live points.
+We show that, in general, no single distance-based statistic is sufficient.
+We prove that, at a single iteration and for suitable scores, such statistics become sufficient when the $n$-step Markov kernel is a positive operator, which is guaranteed for any reversible chain run for an even number of steps.
+This includes ensemble proposals built from the other live points, provided the start point is excluded from the proposal set.
+Finally, we describe a two-sided test whose per-iteration null distribution is exact, together with an estimate of the size of any dependence.
+
+In Section~\ref{sec:framework} we state what a test of chain-based replacement should certify, derive an exact per-iteration null distribution for any score, and show that existing tests, including the likelihood insertion index test of~\citet{Fowlie2020} and distance-based diagnostics, are special cases.
+In Section~\ref{sec:sufficiency} we show that distance-based statistics are not sufficient in general, and prove that they become sufficient when the $n$-step Markov kernel is positive.
+In Section~\ref{sec:practice} we describe the resulting calibrated test, an estimate of the size of any dependence, and rules for implementations.
+We present numerical experiments in Section~\ref{sec:experiments} and discuss limitations and previous work in Section~\ref{sec:discussion}.

@@ -21,6 +21,9 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Basic setup. Most papers should leave these options alone.
+% Unique hyperlink anchors for floats, and no hyperlink for the \thanks footnote
+% (mnras loads hyperref itself).
+\PassOptionsToPackage{hypertexnames=false,hyperfootnotes=false}{hyperref}
 \documentclass[fleqn,usenatbib]{mnras}
 
 % MNRAS is set in Times font. If you don't have this installed (most LaTeX
@@ -41,13 +44,21 @@
 \let\VANthebibliography\thebibliography
 \def\thebibliography{\DeclareRobustCommand{\VAN}[3]{##3}\VANthebibliography}
 
-\usepackage{draftwatermark}
 
 %%%%% AUTHORS - PLACE YOUR OWN PACKAGES HERE %%%%%
 
 % Only include extra packages if you really need them. Common packages are:
 \usepackage{graphicx}	% Including figure files
 \usepackage{amsmath}	% Advanced maths commands
+\usepackage{xcolor}	% Red text marks proposed changes
+\usepackage{algorithm}	% Algorithm box for the test
+\usepackage{algpseudocode}
+\usepackage{tikz}	% Flow chart for reading the test
+\usetikzlibrary{positioning,calc,arrows.meta}
+% Leave \paragraph headings (Definition, Lemma, ...) unnumbered.
+% mnras numbers down to \paragraph, which gives labels like 2.3.0.1
+% when there are no \subsubsection headings.
+\setcounter{secnumdepth}{3}
 % \usepackage{amssymb}	% Extra maths symbols
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -65,22 +76,23 @@
 % Title of the paper, and the short title which is used in the headers.
 % Keep the title short and informative.
 % \title[Proposals for Nested Sampling]{Choosing proposal distributions for Nested Sampling:\\{\color{red} Title needs work...}}
-\title{A necessary and sufficient test for Nested Sampling}
+\title{A necessary and sufficient criterion for MCMC-based nested sampling}
 
 % The list of authors, and the short list which is used in the headers.
 % If you need two or more lines of authors, add an extra line using
 \author[C.~Talbot]{
-Colm Talbot,$^{1}$\thanks{colmt@uchicago.edu}\dots
+Colm Talbot,$^{1,2}$\thanks{colm.talbot@princeton.edu}
 \\
 % List of institutions
-$^{1}$Kavli Insitute for Cosmological Physics, The University of Chicago, USA
+$^{1}$Research Computing, Princeton University, Princeton, NJ 08544, USA\\
+$^{2}$Department of Physics, Princeton University, Princeton, NJ 08544, USA
 }
 
 % These dates will be filled out by the publisher
 \date{Accepted XXX. Received YYY; in original form ZZZ}
 
 % Enter the current year, for the copyright statements etc.
-\pubyear{2022}
+\pubyear{2026}
 
 % Don't change these lines
 \begin{document}
@@ -90,20 +102,20 @@ $^{1}$Kavli Insitute for Cosmological Physics, The University of Chicago, USA
 
 % Abstract of the paper
 \begin{abstract}
-Over the previous two decades, nested sampling has become a staple tool for Bayesian inference in astrophysics and beyond.
-While necessary test statistics have been developed, no sufficient tests for the convergence of the algorithm have been established.
-In this work, we build on an existing consistency test for nested sampling to derive a sufficient test statistic.
-% A critical ingredient in nested sampling is the method used to draw samples from the constrained prior volume.
-% We focus on a widely used method involves evolving one of the current ``live'' points using an MCMC process.
-% However, ensuring the new point is independent of the starting point is non-trivial.
-% We consider a mixture of toy functions and applications in gravitational-wave astronomy to demonstrate that our distance-based test is more sensitive to insufficient MCMC evolution than the previous test, especially for multimodal problems.
-% We use the implementation of nested sampling in the open source package {\tt dynesty} and show that affine-invariant proposals can improve the convergence.
+Nested sampling is widely used for Bayesian inference in astrophysics, and many implementations generate each new live point by running a short Markov chain from an existing live point.
+The resulting analysis assumes that the live points remain independent draws from the constrained prior, which for a reversible chain requires each new point to be independent of its starting point, but existing diagnostics test necessary conditions only.
+We show that the insertion index framework of Fowlie et al.\ (2020) extends to any score comparing the new point with the start of the chain, with an exact null distribution at each iteration for any number of live points.
+However, no single distance-based statistic is sufficient in general: we construct reversible samplers that pass distance tests while remaining strongly dependent on their starting point.
+We then show that this failure is removed by a simple condition.
+If the chain leaves the constrained prior invariant, has a length fixed before it starts, and is reversible and run for an even number of steps (or is otherwise a positive operator), then for suitable bounded scores the expected drift of the score at an iteration whose live points are correctly distributed is non-negative, and vanishes if and only if the new point is independent of the start point.
+For ensemble proposals built from the other live points, provided the start point is excluded from the proposal set, the new point is then independent of the whole live set.
+This yields a two-sided test with an exact per-iteration null distribution, together with an estimate of the size of any dependence, which we demonstrate on toy problems.
 \end{abstract}
 
 % Select between one and six entries from the list of approved keywords.
 % Don't make up new ones.
 \begin{keywords}
-methods:data analysis -- methods: statistical -- software: data analysis
+methods: data analysis -- methods: statistical -- software: data analysis
 \end{keywords}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -112,17 +124,28 @@ methods:data analysis -- methods: statistical -- software: data analysis
 
 \input{introduction}
 
-\input{insertion}
+\input{s2-framework}
 
-\input{divergence}
+\input{s3-sufficiency}
 
-\input{proposals}
+\input{s4-practice}
 
+\input{s5-experiments}
+
+\input{s6-discussion}
+
+% Previous structure, kept for reference:
+% \input{insertion}
+% \input{sufficient-test}
+% \input{proposals}
 % \input{toy-models}
-
 % \input{gw-tests}
-
 % \input{discussion}
+
+\section*{Acknowledgements}
+
+We thank Frederic Koehler for helpful discussions.
+This work was done in collaboration with Claude Opus 5.5, a large language model developed by Anthropic, which assisted with the derivations, numerical experiments and drafting of the text.
 
 %%%%%%%%%%%%%%%%%%%% REFERENCES %%%%%%%%%%%%%%%%%%
 
@@ -140,12 +163,6 @@ methods:data analysis -- methods: statistical -- software: data analysis
 %\bibitem[\protect\citeauthoryear{Others}{2013}]{Others2013}
 %Others S., 2012, Journal of Interesting Stuff, 17, 198
 %\end{thebibliography}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-%%%%%%%%%%%%%%%%% APPENDICES %%%%%%%%%%%%%%%%%%%%%
-
-\appendix
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 

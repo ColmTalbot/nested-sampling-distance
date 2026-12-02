@@ -1,0 +1,230 @@
+% Section 3 of the restructured paper: when is a score sufficient?
+% Formal statements are followed by an "In words" reading.
+
+\section{When is a score sufficient?}\label{sec:sufficiency}
+
+Lemma~1 shows that every score gives a valid test: if the sampler is perfect, the test passes.
+The converse is the interesting question.
+If a distance-based statistic looks right, is the sampler necessarily perfect?
+
+\subsection{A single distance summary is not sufficient}\label{sec:counterexamples}
+
+In general, no.
+Each of the following kernels leaves its target invariant but violates ${\cal H}_{0}$.
+Distances are Euclidean (chordal), with the circle and torus embedded in $\mathbb{R}^{2}$ and $\mathbb{R}^{4}$.
+
+\begin{itemize}
+    \item[(A)] \emph{Direction is invisible.}
+    $\pi$ is uniform on a circle, with positions measured in turns.
+    The kernel rotates forward by a uniform amount in $[0, \tfrac{1}{2})$.
+    The new point always lies in the half-circle ahead of the start, so knowing the start rules out half of the circle.
+    However, the separation from the start is uniform on $[0, \tfrac{1}{2}]$, exactly as for an independent point.
+    The kernel is not reversible.
+
+    \item[(B)] \emph{Direction is invisible, even for a reversible kernel.}
+    $\pi$ is uniform on the torus $T^{2}$ with coordinates $(u, v)$.
+    The kernel adds a step $(\delta u, \delta v)$ uniform on $[-\tfrac{1}{2}, \tfrac{1}{2}]^{2}$ conditioned on $\delta u \, \delta v \ge 0$.
+    The step distribution is symmetric, so this is a reversible Metropolis kernel with acceptance probability one, and knowing the start again rules out half of the space.
+    Flipping the sign of $\delta v$ preserves distance, so the distance from the start has the same law as for an independent point.
+    Along $u - v$ the start and end points are positively correlated; along $u + v$ they are negatively correlated, and the two cancel in any function of distance.
+
+    \item[(C)] \emph{A single average can cancel.}
+    $\pi$ is uniform on the circle, and the kernel adds a step with density $q(t) = 1 + \tfrac{1}{4}\cos 2\pi t - \tfrac{1}{2}\cos 4\pi t$ on $[-\tfrac{1}{2}, \tfrac{1}{2})$, which is symmetric and therefore reversible.
+    Writing $\rho_{m} = \mathbb{E}_{q}[\cos 2\pi m t]$ for the start/end correlation of $\cos 2\pi m \theta$, we have $\rho_{1} = \tfrac{1}{8}$ and $\rho_{2} = -\tfrac{1}{4}$.
+    Since $-\log|2\sin\pi t| = \sum_{m \ge 1} \cos(2\pi m t)/m$, the mean log-distance drift is $\sum_{m} \rho_{m}/m = \tfrac{1}{8} - \tfrac{1}{8} = 0$.
+    The distance distribution does differ here, so a full rank test detects it, but the log statistic does not.
+
+    \item[(D)] \emph{The new point can be too far.}
+    $\pi$ is an equal mixture of two well-separated modes, and the kernel draws a fresh point within a mode, switching modes with probability $p$.
+    The start/end correlation of the mode label is $1 - 2p$.
+    For $p > \tfrac{1}{2}$ the new point is further from the start than an independent point, and distance statistics have the opposite sign to the usual failure.
+    If some iterations behave like $p < \tfrac{1}{2}$ and others like $p > \tfrac{1}{2}$, the two failures can cancel when averaged over the run.
+\end{itemize}
+
+\emph{In words:} distance-based statistics are blind to direction (A, B), a single average can be zero while the sampler is wrong (C), and a sampler that overshoots makes the statistic negative, so averaging over iterations can hide failures (D).
+Example (B) shows that reversibility alone does not help.
+In examples (B)--(D), some feature of the start point is \emph{negatively} correlated with the same feature of the end point.
+The rest of this section shows that ruling this out is enough.
+
+\subsection{Positive kernels}\label{sec:positive}
+
+\paragraph{Definition (drift).}
+From here on we restrict the general scores $s(x, y)$ of Lemma~1 to symmetric scores that depend only on the separation of the two points, which we write $k(x, y) = \kappa(x - y)$, and that are large when $x$ and $y$ are close.
+The per-iteration drift is
+\begin{equation}\label{eq:drift}
+    \Delta^{k}_{\omega}
+    = \mathbb{E}_{J_{\omega}}[k(\theta_{j}, \varphi)] - \mathbb{E}_{P_{\omega}}[k(\theta_{j}, \theta_{l})]
+    = \iint k \, d(J_{\omega} - P_{\omega}).
+\end{equation}
+
+\emph{In words:} the drift asks whether the new point is closer to the start than an independent live point would be, on average.
+$\Delta > 0$ means too close, $\Delta < 0$ too far, and $\Delta = 0$ right on average.
+
+\paragraph{Definition (positive $n$-step kernel).}
+Write $L^{2}(\pi_{\omega})$ for the real- or complex-valued functions (``features'') of position with finite variance under $\pi_{\omega}$, and $\langle f, g \rangle_{\pi_{\omega}} = \mathbb{E}_{\pi_{\omega}}[f \bar{g}]$.
+The kernel $K^{n}_{\omega}$ acts on features by $(K^{n}_{\omega} f)(x) = \mathbb{E}[f(\varphi) \,|\, \theta_{j} = x]$.
+We call the $n$-step kernel $K^{n}_{\omega}$ \emph{positive} if $K_{\omega}$ is reversible and $A = K^{n}_{\omega} - \Pi$ is positive semi-definite, i.e.\
+\begin{equation}\label{eq:positivity}
+    \langle f, A f \rangle_{\pi_{\omega}} = {\rm Cov}\left(f(\theta_{j}), f(\varphi)\right) \ge 0
+    \quad \text{for every } f \in L^{2}(\pi_{\omega}).
+\end{equation}
+
+\emph{In words:} $(K^{n}f)(x)$ is the best prediction of a feature $f$ at the end of the chain, given that it started at $x$.
+A positive kernel never systematically \emph{overshoots}: for every feature, a start point that is high in that feature never makes the end point tend to be low in it.
+The chain may be too sticky, but never anti-sticky.
+
+\paragraph{Lemma 2 (even chain lengths are positive).}
+If $K_{\omega}$ is reversible with respect to $\pi_{\omega}$, then $K^{2m}_{\omega}$ is positive for every $m \ge 1$.
+
+\emph{Proof.}
+Reversibility makes $K_{\omega}$ self-adjoint on $L^{2}(\pi_{\omega})$, and $K^{m}_{\omega}\Pi = \Pi K^{m}_{\omega} = \Pi = \Pi^{2}$, so $K^{2m}_{\omega} - \Pi = (K^{m}_{\omega} - \Pi)^{2}$ and $\langle f, (K^{2m}_{\omega} - \Pi) f\rangle = ||(K^{m}_{\omega} - \Pi) f||^{2} \ge 0$. $\square$
+
+\emph{In words:} consider the state of the chain at the midpoint, after $m$ of the $2m$ steps.
+Given the midpoint, the end point is $m$ further forward steps, and by reversibility the start point is distributed like $m$ steps from the midpoint as well.
+So, given the midpoint, the start and end points are two independent draws from the same distribution.
+Like two siblings sharing a parent, they cannot be negatively correlated in any feature: the covariance is the variance of the expected feature given the midpoint.
+With an odd number of steps there is no exact midpoint, and overshooting is possible.
+
+Lemma~2 is the operator form of the classical result that even-lag autocovariances of a reversible chain are non-negative~\citep{Geyer1992}.
+Some samplers have a stronger property: the one-step kernel $K_{\omega}$ is itself a positive operator.
+Then $K^{n}_{\omega} - \Pi = (K_{\omega} - \Pi)^{n}$ is positive semi-definite for every $n$, not only even $n$.
+\citet{RudolfUllrich2013} show this, independent of the state space and the stationary distribution, for hit-and-run, the random-scan Gibbs sampler, the simple slice sampler (which draws exactly from the level set), and the Metropolis algorithm with a positive proposal, which includes a uniform target on a likelihood-constrained region.
+A Gaussian random walk is a positive proposal, because its proposal density has a positive Fourier transform.
+A proposal drawn uniformly from an ellipsoid is not, because the Fourier transform of a uniform ball changes sign, so that result does not cover it; Lemma~2 covers it whenever $n$ is even.
+
+\subsection{Sufficiency}\label{sec:sufficiency-results}
+
+\paragraph{Proposition 1 (sufficiency).}
+Suppose that
+(i) $K^{n}_{\omega}$ is positive in the sense of Eq.~\eqref{eq:positivity};
+(ii) the score has the representation
+\begin{equation}\label{eq:score-representation}
+    \kappa(r) = a + \int_{\mathbb{R}^{D}} \left[\cos(\xi \cdot r) - 1\right] \mu(d\xi),
+\end{equation}
+for a constant $a$ and a symmetric measure $\mu$ on $\mathbb{R}^{D} \setminus \{0\}$ with $\int \min(1, |\xi|^{2})\, \mu(d\xi) < \infty$ and full support; and
+(iii) $\iint |k| \, d(J_{\omega} + P_{\omega}) < \infty$.
+Then $\Delta^{k}_{\omega} \ge 0$, with equality if and only if ${\cal H}_{0}$ holds.
+
+\emph{In words:} if the chain never overshoots (which is guaranteed by running a reversible chain for an even number of steps), and the score compares points on every length scale, then the new point can never be further from the start than an independent live point is on average.
+It is closer on average unless it is genuinely independent of the start.
+So a drift of zero certifies independence, and any dependence shows up as a positive drift.
+
+\emph{Proof.}
+Since $1 - \cos(\xi \cdot r) \ge 0$, Tonelli's theorem gives $\iiint [1 - \cos(\xi \cdot (x - y))]\, \mu(d\xi)\, d(J_{\omega} + P_{\omega}) = \iint (a - k)\, d(J_{\omega} + P_{\omega})$, which is finite by (iii).
+We may therefore substitute Eq.~\eqref{eq:score-representation} into Eq.~\eqref{eq:drift} and exchange the order of integration.
+$J_{\omega} - P_{\omega}$ has total mass zero, so the constants $a$ and $-1$ integrate to zero, and
+\begin{align}
+    \Delta^{k}_{\omega} &= \int \mu(d\xi)\, \iint \cos(\xi \cdot (x - y))\, (J_{\omega} - P_{\omega})(dx, dy) \nonumber\\
+    &= \int \mu(d\xi) \, g(\xi),
+    \qquad g(\xi) = \langle e_{\xi}, A \, e_{\xi} \rangle_{\pi_{\omega}}, \label{eq:drift-spectral}
+\end{align}
+where $e_{\xi}(x) = e^{i \xi \cdot x}$ and we have used that $\mu$ is symmetric and $A$ is self-adjoint.
+Each $g(\xi) \ge 0$ by (i), so $\Delta^{k}_{\omega} \ge 0$.
+The function $g$ is continuous (by dominated convergence, since $|e_{\xi}| = 1$ and $A$ is bounded on $L^{2}(\pi_{\omega})$).
+If $\Delta^{k}_{\omega} = 0$ and $g(\xi_{0}) > 0$ for some $\xi_{0}$, then $g > 0$ on a neighbourhood of $\xi_{0}$, which has positive $\mu$-measure because $\mu$ has full support, a contradiction.
+Hence $g(\xi) = ||A^{1/2} e_{\xi}||^{2} = 0$ for every $\xi$.
+The characters $e_{\xi}$ span a dense subspace of $L^{2}(\pi_{\omega})$ (uniqueness of the Fourier--Stieltjes transform), so $A^{1/2} = 0$, hence $A = 0$ and $K^{n}_{\omega} = \Pi$.
+The converse is Lemma~1(b). $\square$
+
+On a bounded parameter space $g$ is real-analytic, so it is enough for the support of $\mu$ to have non-empty interior.
+
+\emph{In words:} the score can be decomposed into waves of every frequency $\xi$, each with a positive weight $\mu(d\xi)$.
+Eq.~\eqref{eq:drift-spectral} then says that the drift is a positively weighted sum, over all waves, of the start/end covariance of that wave.
+Positivity makes every covariance non-negative, so the sum is zero only if every covariance is zero.
+Waves can build any feature, so the start and end points are then uncorrelated in every feature, which is independence.
+Without positivity some covariances are negative and can cancel the positive ones, as in examples (B)--(D).
+
+\paragraph{A quantitative version.}
+A finite run can only show that the drift is small, not that it is zero.
+If $\mu(d\xi) = m(\xi)\, d\xi$ with $m > 0$, Eq.~\eqref{eq:drift-spectral} and the Cauchy--Schwarz inequality give, for any feature $f(x) = \int \hat{f}(\xi)\, e^{i \xi \cdot x}\, d\xi$,
+\begin{equation}\label{eq:quantitative}
+    {\rm Cov}\left(f(\theta_{j}), f(\varphi)\right) \le \Delta^{k}_{\omega} \int \frac{|\hat{f}(\xi)|^{2}}{m(\xi)}\, d\xi.
+\end{equation}
+A small drift therefore bounds the dependence only in features that vary slowly compared with the length scale of the score.
+For the Gaussian score $m(\xi) \propto e^{-h^{2}|\xi|^{2}/2}$, so features that vary on scales much shorter than $h$ are effectively unconstrained, which is why we also test several bandwidths at once (Section~\ref{sec:multi-scale}).
+
+\paragraph{Which scores qualify.}\label{sec:scores-qualify}
+Gaussian $e^{-||x - y||^{2}/2h^{2}}$ and inverse multiquadric scores have the form of Eq.~\eqref{eq:score-representation} with a finite $\mu$ of full support ($a$ is the total mass of $\mu$).
+The energy-distance score $-||x - y||^{\alpha}$ with $0 < \alpha < 2$ has $a = 0$ and $\mu(d\xi) = C_{\alpha, D}\, |\xi|^{-D-\alpha} d\xi$ for a positive constant $C_{\alpha, D}$~\citep{Sejdinovic2013}, where $D$ is the dimension of the parameter space.
+Any fixed positive-definite linear map applied before taking the norm (for example a diagonal Mahalanobis scaling) preserves these properties.
+The endpoints are excluded deliberately.
+At $\alpha = 2$, $-||x - y||^{2} = 2 x \cdot y$ plus single-argument terms, so $\Delta = 2\sum_{i}{\rm Cov}(\theta_{j,i}, \varphi_{i})$ only sees linear correlation of the coordinates.
+In terms of Eq.~\eqref{eq:score-representation}, all of its weight sits at zero frequency, so it is blind to dependence at every other frequency.
+This is the score behind the expected squared jump distance (Section~\ref{sec:special-cases}); for positive kernels it is non-negative, but it is not sufficient.
+For $\alpha > 2$ the score is not conditionally positive definite.
+
+\emph{In words:} a valid score must respond to differences between points at every length scale.
+The squared distance only responds to the overall linear trend, so it would miss, for example, case F of Section~\ref{sec:rank-only}, where the kernel is positive but the coordinates are uncorrelated between start and end.
+
+\paragraph{The log score.}
+The log-distance score $-\log||x - y||$ does not have the form of Eq.~\eqref{eq:score-representation} with an absolutely convergent integral, but it is the limit of rescaled energy-distance scores, $(1 - ||r||^{\alpha})/\alpha \to -\log||r||$ as $\alpha \to 0$.
+On a bounded region, $|(1 - ||r||^{\alpha})/\alpha| \le |\log||r||| + C$ for $0 < \alpha \le 1$ and a constant $C$, so if (iii) holds for the log score, dominated convergence gives $\Delta^{\log}_{\omega} = \lim_{\alpha \to 0} \Delta^{(\alpha)}_{\omega}/\alpha \ge 0$, where $\Delta^{(\alpha)}_{\omega}$ is the energy-distance drift.
+For equality, $\Delta^{(\alpha)}_{\omega}/\alpha = (C_{\alpha, D}/\alpha) \int |\xi|^{-D-\alpha} g(\xi)\, d\xi$ with $C_{\alpha, D}/\alpha$ tending to a positive constant, so by Fatou's lemma $\Delta^{\log}_{\omega} = 0$ implies $\int |\xi|^{-D} g(\xi)\, d\xi = 0$, hence $g = 0$ and ${\cal H}_{0}$ holds as before.
+Condition (iii) is essential here: for a chain that returns its start point with positive probability, $-\log||x - y||$ is infinite on a set of positive $J_{\omega}$-probability and $\Delta^{\log}_{\omega} = +\infty$.
+Since any Metropolis chain of finite length can reject every proposal, this is why we base the test on a bounded score in practice (Section~\ref{sec:choice-of-score}).
+
+\paragraph{Proposition 2 (proposals built from the other live points).}
+Let the kernel depend on the controls and the dead point, collectively $c$, as in differential-evolution moves $y \to y + \gamma(\theta_{a} - \theta_{b})$ with $\theta_{a}, \theta_{b} \in {\cal C}_{\omega}$, or ellipsoids fit to the controls.
+Suppose that, for every fixed $c$, $K_{\omega, c}$ is reversible with respect to $\pi_{\omega}$, $K^{n}_{\omega, c}$ is positive, and $K_{\omega, c}$ does not otherwise depend on $\theta_{j}$.
+Let $k$ satisfy (ii) and (iii).
+Then $\Delta^{k}_{\omega} \ge 0$, with equality if and only if ${\cal H}_{0}$ holds in the form of Eq.~\eqref{eq:h0-c}, i.e.\ $\varphi \sim \pi_{\omega}$ independently of the start point \emph{and} of every other live point.
+
+\emph{Proof.}
+Given the dead point, the survivors are i.i.d.\ from $\pi_{\omega}$, so $\theta_{j} \sim \pi_{\omega}$ independently of $c$.
+For fixed $c$, Proposition~1 applies to $J_{\omega, c}(dx, dy) = \pi_{\omega}(dx) K^{n}_{\omega, c}(x, dy)$ and gives $\Delta_{\omega, c} \ge 0$.
+The control $\theta_{l}$ in Eq.~\eqref{eq:drift} is also independent of $\theta_{j}$, so $\Delta^{k}_{\omega} = \mathbb{E}_{c}[\Delta_{\omega, c}] \ge 0$.
+Equality requires $K^{n}_{\omega, c}(x, \cdot)$ not to depend on $x$ for almost every $c$.
+By invariance, $\int \pi_{\omega}(dx) K^{n}_{\omega, c}(x, \cdot) = \pi_{\omega}$, so that common distribution is $\pi_{\omega}$ itself, which does not depend on $c$ either. $\square$
+
+\emph{In words:} holding the other live points fixed, a differential-evolution move is just a reversible MCMC kernel, so Proposition~1 applies.
+A kernel that leaves the target invariant cannot make the new point depend on the other live points without also making it depend on the start point.
+So a zero drift certifies independence from the whole live set.
+This requires the proposal set (the pool of points the difference vectors are drawn from) to exclude $\theta_{j}$, the live set to be held fixed during the chain, and the moves to be symmetric.
+If the start point is in the proposal set, the kernel depends on the start point through the proposal as well as through where the chain begins, and the proposition does not apply.
+For example, with $\gamma = 1$ the first step from $\theta_{j}$ along $\theta_{l} - \theta_{j}$ lands exactly on the live point $\theta_{l}$.
+Tuning the proposal (for example its scale, or ellipsoids fit to the live points) on a set that contains $\theta_{j}$ similarly introduces an $O(1/N)$ dependence on the start point that the proposition does not cover.
+
+\paragraph{Corollary 1 (whole run).}
+Suppose the initial live points are drawn i.i.d.\ from the prior and every iteration satisfies the conditions of Proposition~1 or~2.
+Then all live sets are i.i.d.\ from their constrained priors if and only if $\Delta^{k}_{\omega} = 0$ for every $\omega$.
+The first iteration at which ${\cal H}_{0}$ fails has $\Delta^{k}_{\omega} > 0$.
+
+\emph{Proof.}
+If $\Delta^{k}_{\omega} = 0$ at every iteration, then by induction the live points going into each iteration are i.i.d., so Proposition~1 or~2 gives ${\cal H}_{0}$ and the new live set is again i.i.d.
+Conversely, if every live set is i.i.d., the expected sum of $k$ over all pairs of points in the new live set takes the value it has for independent draws.
+Pairs that do not involve $\varphi$ already have this value, and so does each pair $(\theta_{l}, \varphi)$ with $\theta_{l}$ a control, because $\varphi \sim \pi_{\omega}$ given the controls.
+The remaining pair $(\theta_{j}, \varphi)$ must therefore have it too, which is $\Delta^{k}_{\omega} = 0$.
+Finally, the live points going into the first iteration at which ${\cal H}_{0}$ fails are correctly distributed, so Proposition~1 or~2 gives $\Delta^{k}_{\omega} > 0$. $\square$
+
+\emph{In words:} start from a correct initial draw and assume every iteration satisfies the conditions above; the first iteration that goes wrong is guaranteed to show a positive drift.
+After that iteration the live points are no longer correctly distributed, so the other live points are no longer draws from $\pi_{\omega}$, and later drifts are not guaranteed to be positive.
+The test should therefore be applied cumulatively or over running windows, rather than only as a single average over the whole run.
+
+\subsection{Why not use the insertion index alone?}\label{sec:rank-only}
+
+The distance insertion index of Section~\ref{sec:special-cases} only uses the ordering of the distances, so it needs no choice of score or bandwidth.
+It would be convenient if Proposition~1 applied to it directly, but it does not.
+
+For general targets, the index is not a score of the form required by condition (ii).
+The fraction of other live points closer to $\theta_{j}$ than $\varphi$ estimates $\pi_{\omega}\left(B(\theta_{j}, ||\theta_{j} - \varphi||)\right)$, the prior mass of the ball centred on the start point that reaches out to the new point.
+For a fixed distance this mass depends on where the start point is, so the index is not a function of $\theta_{j} - \varphi$ alone.
+
+Moreover, a single summary of the index can fail even for a positive kernel on a target where the index \emph{is} a function of distance.
+Take $\pi$ uniform on the circle and a step with density $q(t) = 1 + 0.9\cos 4\pi t$ on $[-\tfrac{1}{2}, \tfrac{1}{2})$ (case F).
+This kernel is symmetric with non-negative Fourier coefficients, so it is positive for every $n$.
+On the uniform circle the ball mass is proportional to the separation $|t|$, so the mean index corresponds to the score $-|t|$.
+Its Fourier coefficients are proportional to $[1 - (-1)^{m}]/m^{2}$, which vanish for every even $m$, so it is blind to features that vary twice per turn, which are exactly the ones this kernel correlates.
+The mean index is therefore exactly that of a perfect sampler, even though the new point depends on the start.
+In simulation (case F in Table~\ref{tab:sufficiency-checks}) the standardised mean index is $-0.4$, while the full index distribution (KS $p \approx 0$) and the log score ($T = +50$) both detect the dependence.
+
+What we can show is limited to targets where every point looks the same, such as uniform targets on a circle or torus.
+There the ball mass depends only on the radius, so it is a fixed increasing function of distance.
+If the population distribution of the ball mass of the new point matches that of an independent point, the distances themselves are correctly distributed, so $\Delta^{k}_{\omega} = 0$ for the Gaussian score, and Proposition~1 gives independence.
+With $N$ live points, a uniform distribution of indices only constrains the first $N - 2$ moments of the ball mass, so this is a statement about the large-$N$ limit.
+For general targets we have neither a proof nor a counterexample.
+
+\emph{In words:} the insertion index measures distance in units of ``how many live points are closer'', and that unit changes from place to place, so the theorem does not cover it.
+Its mean can look perfect for a dependent sampler, even one that never overshoots, because it ignores some kinds of dependence entirely.
+Its full distribution is sufficient when the target looks the same everywhere, but we cannot show this in general.
+We therefore base the test on a score of the distances themselves.
+Section~\ref{sec:practice} shows that this keeps the exact per-iteration calibration that makes the insertion index attractive.

@@ -1,0 +1,221 @@
+% Section 4 of the restructured paper: the test in practice.
+
+\section{The test in practice}\label{sec:practice}
+
+\subsection{Choice of score}\label{sec:choice-of-score}
+
+Proposition~1 applies to any score satisfying conditions (ii) and (iii), under the same condition on the sampler.
+We consider three, each a decreasing function of distance.
+\begin{itemize}
+    \item \emph{Gaussian}, $k(x, y) = e^{-||x - y||^{2}/2h^{2}}$.
+    It is bounded, so condition (iii) always holds, including for chains that return their start point; this is the score on which we base the test.
+    It needs a bandwidth $h$.
+    \item \emph{Energy distance}, $k(x, y) = -||x - y||^{\alpha}$ with $0 < \alpha < 2$.
+    It needs no bandwidth and is finite at $x = y$, so it is bounded on a bounded parameter space and condition (iii) also holds.
+    \item \emph{Log distance}, $k(x, y) = -\log||x - y||$.
+    It is scale-free: rescaling all distances by a constant adds the same constant to every score, which cancels in Eq.~\eqref{eq:drift}, so no bandwidth is needed, and its drift has a direct interpretation (Section~\ref{sec:drift-size}).
+    However, it diverges if the chain returns its start point exactly.
+    Any Metropolis chain of finite length rejects every proposal with positive probability, so for practical samplers $\Delta^{\log}_{\omega} = +\infty$ and condition (iii) fails.
+    We therefore use the log score only on iterations in which the chain moved, to measure the size of any dependence.
+    Leaving out those iterations conditions on an event whose probability depends on the start point, so this use is not covered by Proposition~1.
+\end{itemize}
+In practice we scale distances by the spread of the points being compared and set the Gaussian bandwidth from them (Section~\ref{sec:implementation}).
+This treats the new point and the other live points identically, so Lemma~1 still holds exactly, but the score then depends weakly, at order $1/N$, on the points being compared, rather than being a fixed function $\kappa(x - y)$ as Proposition~1 assumes.
+
+\subsection{A calibrated test}\label{sec:calibrated-test}
+
+Define the centred score and its conditional null variance
+\begin{align}
+    c_{\omega} &= k(\theta_{j}, \varphi) - \overline{k}_{\omega},
+    \qquad
+    \overline{k}_{\omega} = \frac{1}{N-1}\sum_{y \in {\cal S}_{\omega}} k(\theta_{j}, y), \nonumber\\
+    v_{\omega} &= \frac{1}{N-1}\sum_{y \in {\cal S}_{\omega}} \left(k(\theta_{j}, y) - \overline{k}_{\omega}\right)^{2}.
+\end{align}
+Under ${\cal H}_{0}$, $\varphi$ is a uniformly random member of ${\cal S}_{\omega}$ given $\theta_{j}$ and the unordered set (Lemma~1), so $\mathbb{E}[c_{\omega}] = 0$ and ${\rm Var}[c_{\omega} \,|\, \theta_{j}, {\cal S}_{\omega}] = v_{\omega}$ exactly.
+Over a window ${\cal W}$ of iterations we form
+\begin{equation}\label{eq:t-window}
+    T_{\cal W} = \frac{\sum_{\omega \in {\cal W}} c_{\omega}}{\sqrt{\sum_{\omega \in {\cal W}} v_{\omega}}}.
+\end{equation}
+The single-iteration statements above are exact, but $T_{\cal W}$ is only approximately standard normal under ${\cal H}_{0}$.
+Consecutive iterations share most of their live points, and $c_{\omega}$ does not have zero mean conditional on the earlier iterations, so the terms are not exactly independent.
+In our runs with an exact sampler (Section~\ref{sec:full-runs}), the 586 windowed values of $T_{\cal W}$ for the Gaussian score have standard deviation 1.07, and 8 exceed 2.58 in magnitude, close to the 6 expected for a standard normal distribution; one window reaches $T_{\cal W} = 5.1$.
+
+Lemma~1 holds whatever the kernel, so a large negative $T_{\cal W}$ rejects ${\cal H}_{0}$ just as validly as a large positive one.
+Under the conditions of Proposition~1 the first failing iteration has a positive drift, but a negative value can arise from a kernel that overshoots (example D) or after an earlier failure (Corollary~1).
+We therefore use a two-sided test, rejecting at level $\alpha$ when $|T_{\cal W}| > \Phi^{-1}(1 - \alpha/2)$, for example $|T_{\cal W}| > 2.58$ for $\alpha = 0.01$.
+
+\emph{In words:} at each iteration we ask how much closer the new point is to the start than the average live point, and compare that with how much this would vary if the new point were just a randomly chosen live point.
+We add these up over a window of iterations and standardise the result, so that $T_{\cal W}$ is approximately a standard normal variable if the sampler is perfect.
+For each iteration this calibration is exact for any $N$; combining iterations is approximate, and the number of iterations in the window controls the power.
+Under the conditions of Proposition~1 the first failing iteration produces a positive drift, but after that drifts can have either sign, which is why we monitor windows rather than a single average over the run.
+
+\subsection{Testing several length scales}\label{sec:multi-scale}
+
+A single Gaussian score gives little weight to dependence on scales much shorter than its bandwidth (Eq.~\eqref{eq:quantitative}), so we also run the test with a bank of bandwidths.
+For bandwidth $b$ we use the distance from $\theta_{j}$ to its $r_{b}$-th nearest point of ${\cal S}_{\omega}$, for $r_{b} = 1, 2, 4, \dots$ up to $(N - 1)/2$, together with the median distance.
+These bandwidths follow the spacing of the live points as the constrained prior shrinks, and they depend on ${\cal S}_{\omega}$ only as a set, so Lemma~1 holds for each score.
+We compute $T_{{\cal W}, b}$ for each bandwidth and use $\max_{b} |T_{{\cal W}, b}|$ as the test statistic.
+The statistics for neighbouring bandwidths are strongly correlated, so a Bonferroni correction would be conservative.
+Instead we calibrate the maximum with Lemma~1: under ${\cal H}_{0}$ the new point is a uniformly random member of ${\cal S}_{\omega}$, so at each iteration we replace $\varphi$ by a randomly chosen member of ${\cal S}_{\omega}$, recompute every $T_{{\cal W}, b}$, repeat this $B$ times, and take the $p$-value to be the fraction of the resulting maxima that reach the observed one.
+Like $T_{\cal W}$ itself, this treats iterations as independent.
+With the bandwidths above, $p < 0.01$ corresponds to $\max_{b} |T_{{\cal W}, b}| \approx 3.0$, compared with 2.58 for a single score.
+Combining kernel tests over several bandwidths in this way is common in two-sample testing~\citep[e.g.,][]{Schrab2023}.
+The bandwidths set by the nearest few points depend on $\varphi$ when it is among them, so those scores are not of the fixed form that Proposition~1 assumes; the bank includes the median bandwidth, so passing the multi-scale test includes passing the test of Section~\ref{sec:calibrated-test}.
+
+\emph{In words:} each bandwidth looks for dependence on its own length scale, from the spacing of the nearest live points up to their typical separation.
+Taking the largest of the statistics costs a small trials factor, which we measure by repeatedly pretending that a randomly chosen live point is the new one.
+
+\subsection{Size of the drift and its uncertainty}\label{sec:drift-size}
+
+$T_{\cal W}$ is already standardised, but it only says whether there is a drift, not how large it is, and with enough iterations even a negligible drift gives a large $T_{\cal W}$.
+We therefore also report the window-averaged drift and its standard error,
+\begin{align}\label{eq:drift-estimate}
+    \hat{\Delta}_{\cal W} &= \frac{N-1}{N-2}\,\bar{c}_{\cal W},
+    \qquad
+    \bar{c}_{\cal W} = \frac{1}{|{\cal W}|}\sum_{\omega \in {\cal W}} c_{\omega}, \nonumber\\
+    \hat{\sigma}_{\cal W} &= \frac{N-1}{N-2}\left[\frac{1}{|{\cal W}|\left(|{\cal W}| - 1\right)}\sum_{\omega \in {\cal W}} \left(c_{\omega} - \bar{c}_{\cal W}\right)^{2}\right]^{1/2}.
+\end{align}
+The factor $(N-1)/(N-2)$ corrects for $\varphi$ being included in $\overline{k}_{\omega}$, so that $\hat{\Delta}_{\cal W}$ estimates the average of $\Delta^{k}_{\omega}$ over the window.
+Unlike $v_{\omega}$, which is the variance only if the sampler is perfect, $\hat{\sigma}_{\cal W}$ uses the observed spread of the $c_{\omega}$, so it remains valid when there is a drift.
+It treats iterations as independent.
+Consecutive iterations share most of their live points, so if the $c_{\omega}$ are noticeably correlated, $\hat{\sigma}_{\cal W}$ should instead be computed from the means of contiguous sub-windows (batch means).
+
+For the log score, computed over the iterations in which the chain moved, the drift has a direct interpretation.
+Since $\Delta^{\log}_{\omega} = \mathbb{E}\log||\theta_{j} - \theta_{l}|| - \mathbb{E}\log||\theta_{j} - \varphi||$, $\exp(-\Delta^{\log}_{\omega})$ is the ratio of the distance from the start to a new point to the distance to an independent live point, in geometric mean.
+For example, the random walk with $n = 10$ in Table~\ref{tab:sufficiency-checks} has $\hat{\Delta}_{\log} = 0.209 \pm 0.003$, and $e^{-0.209} = 0.81$, so its new points are about 19 per cent closer to the start than independent live points are.
+
+\emph{In words:} $T_{\cal W}$ answers ``is there a problem?'', and $\hat{\Delta}_{\cal W} \pm \hat{\sigma}_{\cal W}$ answers ``how big is it?''.
+
+\subsection{Chains that never move}\label{sec:never-move}
+
+If a chain accepts no proposals then $\varphi = \theta_{j}$.
+For a continuous $\pi_{\omega}$, ${\rm Pr}(\varphi = \theta_{j}) = 0$ under ${\cal H}_{0}$, so a single such iteration rejects ${\cal H}_{0}$ with $p = 0$ exactly, whichever score is used.
+We therefore report the number of these iterations as a separate, exact test.
+The log score diverges for them, which is the statistic's way of saying the same thing, and we compute the log-score statistics over the remaining iterations.
+The Gaussian and energy-distance scores remain finite, so we include every iteration and Proposition~1 applies directly.
+Repeated points also affect the evidence estimate directly.
+When the second copy of a repeated point is removed, the prior volume enclosed by the likelihood threshold does not shrink, whereas the standard estimate assumes it shrinks by a factor of about $e^{-1/N}$, so a run with many repeated points overestimates the compression.
+
+\subsection{Summary of the procedure}\label{sec:recipe}
+
+Algorithm~\ref{alg:test} collects the steps above into a single procedure, and Fig.~\ref{fig:flowchart} shows how to read its output.
+The test needs only the start point and new point of each chain and the other live points at each iteration.
+A sampler that records the live points at each iteration and the start and end point of each chain therefore allows the test to be run after the sampler has finished.
+
+\begin{algorithm}
+\caption{The score test for one nested sampling run.}\label{alg:test}
+\begin{algorithmic}[1]
+\Require at each iteration $\omega$: the start point $\theta_{j}$, the new point $\varphi$ and the other live points ${\cal C}_{\omega}$
+\For{each iteration $\omega$}
+    \If{$\varphi = \theta_{j}$}
+        \State count a chain that never moved (Section~\ref{sec:never-move})
+    \EndIf
+    \State ${\cal S}_{\omega} \gets {\cal C}_{\omega} \cup \{\varphi\}$
+    \State scale each parameter by its standard deviation over $\{\theta_{j}\} \cup {\cal S}_{\omega}$
+    \State $d_{y} \gets ||\theta_{j} - y||$ for each $y \in {\cal S}_{\omega}$
+    \State $h \gets$ median of the $d_{y}$, and $k_{y} \gets e^{-d_{y}^{2}/2h^{2}}$ \label{alg:score}
+    \State $c_{\omega} \gets k_{\varphi} - {}$mean of the $k_{y}$
+    \State $v_{\omega} \gets$ variance of the $k_{y}$ (dividing by $N - 1$) \label{alg:variance}
+    \For{$r = 1, 2, 4, \dots, (N - 1)/2$}
+        \State repeat lines~\ref{alg:score}--\ref{alg:variance} with $h$ the distance to the $r$-th nearest point of ${\cal S}_{\omega}$
+    \EndFor
+    \If{the chain moved}
+        \State repeat lines~\ref{alg:score}--\ref{alg:variance} with $k_{y} = -\log d_{y}$
+    \EndIf
+    \State $I_{\omega} \gets$ number of the $N - 1$ surviving live points with likelihood below ${\cal L}(\varphi)$
+    \State $R_{\omega} \gets$ number of points of ${\cal C}_{\omega}$ closer to $\theta_{j}$ than $\varphi$
+\EndFor
+\For{each window ${\cal W}$ of $N$ consecutive iterations, and for the whole run}
+    \State $T_{\cal W} \gets \sum_{\omega \in {\cal W}} c_{\omega} \big/ \big(\sum_{\omega \in {\cal W}} v_{\omega}\big)^{1/2}$ (Eq.~\eqref{eq:t-window})
+    \State $\hat{\Delta}_{\log} \pm \hat{\sigma}$ from the log scores (Eq.~\eqref{eq:drift-estimate})
+    \State $T_{{\cal W}, b}$ for each bandwidth $b$, and $M_{\cal W} \gets \max_{b} |T_{{\cal W}, b}|$
+    \State $p$-value of $M_{\cal W}$: recompute it $B$ times with $\varphi$ replaced at each iteration by a random member of ${\cal S}_{\omega}$
+\EndFor
+\State KS test of the $I_{\omega}$ against the uniform distribution on $\{0, \dots, N - 1\}$~\citep{Fowlie2020}
+\State KS test of the $R_{\omega}$ against the uniform distribution on $\{0, \dots, N - 2\}$ (Section~\ref{sec:special-cases})
+\end{algorithmic}
+\end{algorithm}
+
+\begin{figure*}
+\centering
+\begin{tikzpicture}[
+    font=\footnotesize,
+    q/.style={draw, rounded corners, align=center, text width=4.2cm, inner sep=3pt},
+    o/.style={draw, align=left, text width=10.5cm, inner sep=3pt},
+    arr/.style={-{Stealth[length=2mm]}},
+    lab/.style={font=\scriptsize, inner sep=1pt}
+]
+\node[q] (q1) {Did any chain never move?};
+\node[o, anchor=north west] (o1) at ($(q1.north east) + (8mm, 0)$)
+    {\emph{Fail.} The run contains repeated points (Section~\ref{sec:never-move}).};
+
+\node[q, anchor=north] (q2) at ($(q1.south |- o1.south) + (0, -5mm)$)
+    {Likelihood or distance insertion index $p < 0.01$?};
+\node[o, anchor=north west] (o2) at ($(q2.north east) + (8mm, 0)$)
+    {\emph{Fail.}\\[2pt]
+    Likelihood: the new points do not have the right distribution of likelihoods.\\[2pt]
+    Distance: the new points are not ranked uniformly among the other live points by distance from their start, so they depend on it.};
+
+\node[q, anchor=north] (q3) at ($(q2.south |- o2.south) + (0, -5mm)$)
+    {$|T_{\cal W}| > 2.58$ over the whole run, or in more than about one window in a hundred?};
+\node[o, anchor=north west] (o3) at ($(q3.north east) + (8mm, 0)$)
+    {\emph{Fail.} The first window that fails shows where the problem began.\\[2pt]
+    $T_{\cal W} > 0$: new points are too close to their start; the chains are too short or the proposal is poorly matched.\\[2pt]
+    $T_{\cal W} < 0$: new points are too far from their start; the chain overshoots, or an earlier iteration failed.\\[2pt]
+    $e^{-\hat{\Delta}_{\log}}$ is the ratio of the distance to the new point to that to an independent live point.};
+
+\node[q, anchor=north] (q4) at ($(q3.south |- o3.south) + (0, -5mm)$)
+    {Multi-scale $p < 0.01$?};
+\node[o, anchor=north west] (o4) at ($(q4.north east) + (8mm, 0)$)
+    {\emph{Fail.} The dependence is on scales shorter than the typical spacing of the live points, for example within modes.};
+
+\node[o, anchor=north west, text width=15.5cm + 6pt] (pass) at ($(q4.west |- o4.south) + (0, -5mm)$)
+    {\emph{Pass.} No detectable dependence on the scales the scores resolve, under the conditions of Section~\ref{sec:what-certified}.};
+
+\foreach \i in {1, 2, 3, 4} {
+    \draw[arr] (q\i.east) -- node[lab, above] {yes} (q\i.east -| o\i.west);
+}
+\draw[arr] (q1.south) -- node[lab, right] {no} (q2.north);
+\draw[arr] (q2.south) -- node[lab, right] {no} (q3.north);
+\draw[arr] (q3.south) -- node[lab, right] {no} (q4.north);
+\draw[arr] (q4.south) -- node[lab, right] {no} (q4.south |- pass.north);
+\end{tikzpicture}
+\caption{How to read the output of Algorithm~\ref{alg:test}. Every test uses the level $p = 0.01$; a failure at any step is a failure of the run.}
+\label{fig:flowchart}
+\end{figure*}
+
+\subsection{Implementation rules}\label{sec:implementation}
+
+The conditions of Propositions~1 and~2 translate into a short list of rules for implementations.
+
+\begin{enumerate}
+    \item \emph{Use a positive kernel.}
+    Run a reversible chain for an even number of steps (Lemma~2), or an even number drawn independently of the chain.
+    Alternatively, use a sampler known to be positive at every chain length, such as hit-and-run or a Metropolis random walk with a Gaussian proposal.
+    \item \emph{Do not choose the proposal based on the start point.}
+    For example, choosing the proposal ellipsoid as one that contains $\theta_{j}$ makes the kernel a function of the start point and breaks reversibility: points in small ellipsoids are paired with small proposals, so the chain does not satisfy detailed balance.
+    This choice is a likely source of the posterior bias reported for the multi-ellipsoid random-walk sampler in {\tt dynesty} on the Rosenbrock function~\citep{Ashton2021}.
+    \item \emph{Do not stop the chain on a path-dependent rule.}
+    Stopping rules such as ``run until $n_{\rm accept}$ proposals are accepted'' return $K^{\tau}$ for a path-dependent stopping time $\tau$, which in general does not even leave $\pi_{\omega}$ invariant.
+    \item \emph{Never include the start point in the proposal set.}
+    Ensemble moves such as differential evolution must draw their difference vectors from the other live points only, hold the live set fixed during the chain, and use a symmetric move distribution (Proposition~2).
+    Any tuning of the proposal, such as its scale or ellipsoids fit to the live points, should likewise use the other live points only.
+    \item \emph{Treat the new point and the other live points identically.}
+    Any metric scaling or bandwidth should be computed from all of $\{\theta_{j}\} \cup {\cal S}_{\omega}$, not from a set that contains the other live points but not $\varphi$, such as the current or previous live set.
+    \item \emph{Report chains that never move, and monitor the drift.}
+    Count the iterations in which the chain never moved, and monitor $T_{\cal W}$ (two-sided) and $\hat{\Delta}_{\cal W} \pm \hat{\sigma}_{\cal W}$ over running windows (Corollary~1), together with the multi-scale test of Section~\ref{sec:multi-scale}.
+\end{enumerate}
+
+\subsection{What the test certifies}\label{sec:what-certified}
+
+Propositions~1 and~2 concern the expected drift at a single iteration, and they rely on assumptions that the test itself does not check:
+the live points are independent draws from the constrained prior going into the iteration;
+each MCMC step leaves the constrained prior invariant and the chain has a length fixed before it starts;
+the $n$-step kernel is positive;
+the proposal does not depend on the start point, either through the proposal set or through tuning;
+and the score satisfies conditions (ii) and (iii).
+Under these assumptions, a zero drift at every iteration is equivalent to ${\cal H}_{0}$ at every iteration, which is necessary and sufficient for the i.i.d.\ live-point property that the standard nested sampling error analysis assumes.
+A finite run can only detect drifts large enough to stand out over the number of iterations available.
+Independence is not strictly necessary for correct evidence estimates in every algorithm: \citet{Salomone2018} construct a sequential Monte Carlo variant of nested sampling whose estimates are unbiased without it.
+A chain stopped by a path-dependent rule can produce new points with the wrong distribution, and a zero drift then certifies nothing.
+The likelihood insertion index test of~\citet{Fowlie2020} checks the distribution of the new points' likelihoods directly, so the two tests are complementary and we recommend running both (see also Section~\ref{sec:limitations}).

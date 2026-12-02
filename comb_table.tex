@@ -1,0 +1,19 @@
+\begin{table*}
+    \centering
+    \caption{Nested sampling on a comb of $M$ identical modes ($N = 100$, 400 runs per row). ``Sticky'' is a positive kernel that moves to a uniformly random mode but takes two short reflected random-walk steps within the mode; ``exact'' draws a fresh point within the mode. $\delta \ln {\cal Z}$ is the mean error in the log evidence with its standard error, and ``sd'' is its standard deviation over runs. The remaining columns give the fraction of runs that fail each test at the $p < 0.01$ level over the whole run: the Gaussian score with the median bandwidth, the multi-scale test of Section~\ref{sec:multi-scale}, the log score, the likelihood and distance insertion index tests, and the count of chains that never moved.}
+    \label{tab:comb}
+    \begin{tabular}{lrrrrrrrrr}
+        \hline
+        & & & & \multicolumn{6}{c}{Fraction of runs with $p < 0.01$} \\
+        Sampler & $M$ & $\delta \ln {\cal Z}$ & sd & Gaussian & Multi-scale & Log & Likelihood & Distance & Never moved \\
+        \hline
+        exact & 1 & $+0.01 \pm 0.01$ & 0.15 & 0.01 & 0.02 & 0.01 & 0.01 & 0.01 & 0.00 \\
+        exact & 20 & $+0.00 \pm 0.01$ & 0.15 & 0.01 & 0.01 & 0.01 & 0.01 & 0.01 & 0.00 \\
+        exact & 100 & $+0.00 \pm 0.01$ & 0.16 & 0.01 & 0.01 & 0.01 & 0.01 & 0.01 & 0.00 \\
+        sticky & 1 & $-0.03 \pm 0.02$ & 0.41 & 1.00 & 1.00 & 1.00 & 0.01 & 1.00 & 0.00 \\
+        sticky & 4 & $-0.04 \pm 0.02$ & 0.43 & 0.01 & 1.00 & 0.99 & 0.01 & 1.00 & 0.00 \\
+        sticky & 20 & $-0.08 \pm 0.02$ & 0.42 & 0.01 & 0.98 & 0.29 & 0.01 & 0.00 & 0.00 \\
+        sticky & 100 & $-0.07 \pm 0.02$ & 0.42 & 0.01 & 0.04 & 0.06 & 0.02 & 0.01 & 0.00 \\
+        \hline
+    \end{tabular}
+\end{table*}
