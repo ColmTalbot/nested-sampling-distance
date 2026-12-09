@@ -2,76 +2,17 @@
 
 \section{Discussion}\label{sec:discussion}
 
-\subsection{Relation to previous work}\label{sec:previous-work}
+We have shown that for a nested sampling algorithm that generates new points by running a Markov chain from an existing live point,
+if the initial live points are correctly drawn from the prior and the sampler proposing new points is CRISP (Section~\ref{sec:implementation}),
+suitable distance-based tests pass if and only if each new point is independent of its start.
+To the best of our knowledge, no previous test for nested sampling has this property.
+These tests can be performed as a post-processing step as long as the start and end points of each chain and the other live points at each iteration are recorded.
+While our results are exact for each iteration, combining iterations is only approximate due to shared live points between iterations, and a dependence can be too small to detect.
+For example, we cannot probe scales smaller than the typical separation of live points.
+Samplers that do not meet these conditions, for example those that draw new points directly from a bounding region, or that run persistent chains that are not restarted from a current live point, are outside the scope of our results and require other diagnostics.
 
-The exchangeability argument of Lemma~1 is the one underlying the likelihood insertion index test~\citep{Fowlie2020}, which corresponds to a score that ignores the start point.
-Distance-based diagnostics, including the relative jump distance of~\citet{Buchner2024}, compare the new point with the start point but have not previously come with a guarantee that passing them implies independence; \citet{Buchner2024} explicitly describes good mixing in this sense as necessary but not sufficient.
-Our results explain why no single distance summary can be sufficient without a condition on the sampler (Section~\ref{sec:counterexamples}).
-In particular, the expected squared jump distance that motivates the relative jump distance corresponds to the $\alpha = 2$ score, which only sees linear correlation, and the geometric mean of the relative jump distance is a log-distance summary compared with a fixed reference scale rather than calibrated against the other live points.
-Lemma~2 is the operator form of the non-negativity of even-lag autocovariances of reversible chains~\citep{Geyer1992}, and positivity at every chain length is known for several common samplers~\citep{RudolfUllrich2013}.
-The scores are standard in kernel and energy-distance testing~\citep{Sejdinovic2013}.
-To our knowledge, the combination in Propositions~1 and~2 has not been stated before.
-It gives an independence certificate from a single end point per start point, so drifts from many iterations can be combined, and under its conditions the first failing iteration contributes a positive drift.
+Our tests are closely related to existing diagnostics of nested sampling.
+For example, the likelihood insertion index test of~\citet{Fowlie2020} relies on the same permutation-invariance argument, but it ignores the start point and so cannot guarantee independence.
+The relative jump distance of~\citet{Buchner2024} compares the new point with the start point, but against a fixed reference scale rather than the other live points, so it has no exact null distribution and cannot guarantee independence.
+In our toy problems, these tests can pass even when the new point is clearly dependent on its start, while our tests detect the dependence.
 
-\subsection{Limitations and open questions}\label{sec:limitations}
-
-Each of the following is either an assumption behind Propositions~1 and~2 or a case they do not cover.
-Where we know how an assumption can fail, we give an example and say what to do about it.
-The remaining items mark the scope of our results; they are not evidence that the samplers concerned are biased.
-
-\begin{itemize}
-    \item \emph{The live points must be correct going into the iteration.}
-    The propositions compare the new point with the other live points, so they assume those live points are independent draws from the constrained prior.
-    Once one iteration goes wrong, this is no longer true, and the drift at later iterations can have either sign.
-    Corollary~1 guarantees that the \emph{first} failing iteration shows a positive drift, but a single average over the whole run could still hide it.
-    We therefore monitor $T_{\cal W}$ and $\hat{\Delta}_{\cal W}$ over running windows rather than only over the whole run.
-
-    \item \emph{Combining iterations is approximate.}
-    Lemma~1 is exact for each iteration, but the windowed statistic $T_{\cal W}$ is only approximately standard normal, because consecutive iterations share most of their live points.
-    In our exact-sampler runs the approximation is good overall, but one window out of 586 reached $T_{\cal W} = 5.1$, so isolated large values should be interpreted with care.
-
-    \item \emph{The kernel must be positive, and the test does not check this.}
-    Positivity is a property of the sampler that we assume, not something the test measures.
-    If it fails, for example for a reversible chain with an odd number of steps that overshoots (example D), the drift can be zero or negative even though the new point depends on its start.
-    Running a reversible chain for an even number of steps guarantees positivity at the cost of at most one extra step, so we recommend doing so unless the sampler is known to be positive at every chain length.
-
-    \item \emph{A positive drift can be too small to detect.}
-    The drift is a weighted sum over length scales of the dependence between the start and new point at each scale (Eq.~\eqref{eq:drift-spectral}).
-    Propositions~1 and~2 guarantee that any dependence gives a positive drift, but not how large it is.
-    For example, on the comb of Section~\ref{sec:comb} the median-bandwidth test misses a kernel that inflates the error in the evidence threefold.
-    The multi-scale test of Section~\ref{sec:multi-scale} detects it when there are several live points per mode, but with about one live point per mode no test we tried does, because the other live points cannot resolve structure on scales smaller than their typical separation.
-    The drift estimate $\hat{\Delta}_{\cal W}$ therefore measures dependence in the units of the chosen score, and a drift consistent with zero does not rule out dependence on scales below the bandwidth or the spacing of the live points.
-
-    \item \emph{The number of MCMC steps must be fixed before each chain starts.}
-    Our results assume the new point is the state of the chain after a number of steps $n$ that is fixed before the chain starts; it may differ between iterations, for example when tuned from the acceptance rates of earlier chains, or be drawn independently of the chain.
-    Some implementations instead stop the chain when a condition on its own path is met, for example once a set number of proposals have been accepted.
-    The new point is then the state at a path-dependent stopping time, which in general is not distributed as the constrained prior even when every individual step is correct.
-    Propositions~1 and~2 do not cover this case, so a zero drift certifies nothing.
-    The likelihood insertion index test of~\citet{Fowlie2020} checks the distribution of the new points' likelihoods directly, so we recommend running it alongside our test for such samplers.
-
-    \item \emph{The proposal must not use the start point.}
-    Ensemble proposals draw on the other live points, and implementations must exclude the start point from the proposal set; otherwise the kernel depends on the start point through the proposal, and Proposition~2 does not apply.
-    Implementations also commonly tune the proposal, for example its scale or the bounding ellipsoids it is drawn from, using the current live points, which include the start point.
-    Each live point contributes only about $1/N$ of the tuning information, so we expect that effect to be negligible for typical numbers of live points, but we have not quantified it.
-    Tuning on the other live points only avoids the issue; tuning on the previous iteration's live points does not, since they also include the start point.
-
-    \item \emph{The test is based on distances, not just their ranks.}
-    It would be convenient to use only the distance insertion index, which needs no choice of score.
-    We have shown that its mean is not sufficient, and that its full distribution is sufficient when the target looks the same everywhere, but whether its full distribution is sufficient for general targets is an open question (Section~\ref{sec:rank-only}).
-
-    \item \emph{The test needs a start point.}
-    The test compares the new point with the start of its chain, so it only applies to samplers that start each chain from a current live point.
-    Implementations that draw new points directly from a bounding region, or that run persistent chains that are not restarted from a current live point~\citep[e.g.,][]{CPNest}, have no start point to compare with.
-    This is a limit on where our test can be used, not a problem with these samplers; checking them would need a different construction.
-\end{itemize}
-
-\subsection{Conclusions}\label{sec:conclusions}
-
-We have shown that any score comparing the new point with the start of the chain gives a test with an exact null distribution at each iteration for any number of live points, that no single distance-based statistic is sufficient in general, and that this is fixed by a simple condition on the sampler.
-For a chain that leaves the constrained prior invariant, has a length fixed before it starts, and is reversible and run for an even number of steps, the expected drift of a suitable bounded score at an iteration whose live points are correctly distributed is non-negative, and vanishes if and only if the new point is independent of its start, and, for ensemble proposals that exclude the start point from the proposal set, of the whole live set.
-This yields a two-sided test with an exact per-iteration null, together with an estimate of the size of any dependence and an exact check on chains that never move.
-
-In full nested sampling runs on toy targets, the test is approximately calibrated when new points are exact independent draws, and it detects dependence on the start point that the likelihood insertion index test and the relative jump distance often miss.
-It also discriminates between proposals: on a strongly correlated and on a bimodal target, only a differential-evolution proposal passed with 128 steps.
-Whether a detected dependence biases the evidence depends on the problem, and the drift estimate $\hat{\Delta}_{\cal W}$ indicates how large it is.
-In practice we recommend running reversible chains for a fixed, even number of steps, building any ensemble proposal from the other live points only, treating chains that never move as failures, basing the test on a bounded score, and monitoring $T_{\cal W}$ (two-sided) and $\hat{\Delta}_{\cal W}$ over running windows, together with the multi-scale test, alongside the likelihood and distance insertion index tests.

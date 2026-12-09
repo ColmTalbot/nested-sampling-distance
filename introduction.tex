@@ -7,13 +7,14 @@ Key to the uptake of the algorithm has been the development and public release o
 
 The nested sampling algorithm computes the Bayesian evidence ${\cal Z}$ (a.k.a., the marginal likelihood) for data $d$ given a model ${\cal M}$
 \begin{equation}
-    {\cal Z}(d | {\cal M}) = \int_{{\mathbb R}^{D}} d\theta \pi(\theta | {\cal M}) {\cal L}(d | \theta, {\cal M}).
+    {\cal Z}(d | {\cal M}) = \int {d^{D}\theta\,} \pi(\theta | {\cal M}) {\cal L}(d | \theta, {\cal M}).
 \end{equation}
 Here $\pi$ is the prior distribution for the $D$-dimensional parameters $\theta$, and ${\cal L}$ is the likelihood of observing the data under the model ${\cal M}$.
 For each likelihood level $\lambda$, define the prior volume enclosed by that level,
 \begin{equation}
-    X(\lambda) = \int_{{\cal L}(d | \theta, {\cal M}) > \lambda} d\theta\, \pi(\theta | {\cal M}),
+    X(\lambda) = \int {d^{D}\theta}\, \pi(\theta | {\cal M}) \Theta({\cal L}(d | \theta, {\cal M}) - \lambda),
 \end{equation}
+where $\Theta$ is the Heaviside step function,
 i.e., the fraction of the prior mass where the likelihood exceeds $\lambda$.
 Writing ${\cal L}(X)$ for the inverse of this relation, the evidence becomes a one-dimensional integral,
 \begin{equation}
@@ -42,16 +43,11 @@ Implementing this algorithm requires specifying a few things:
 \end{itemize}
 
 In this work we focus on the widely used class of implementations that generate each new point by running a Markov chain Monte Carlo (MCMC) chain, starting from one of the current live points.
-The analysis assumes that the live points remain independent draws from the constrained prior; for a reversible chain this requires the new point to be independent of the point the chain started from, and existing tests cannot establish this.
+The analysis assumes that the live points remain independent draws from the constrained prior; for a reversible chain this requires that the new point is independent of the point the chain started from, and existing tests cannot establish this.
 For example, the likelihood insertion index test of~\citet{Fowlie2020} is not guaranteed to detect a sampler that returns a tiny perturbation of a randomly chosen live point.
-Our contributions are as follows.
-We state precisely what a test of chain-based replacement should certify, and show that any score comparing the new point with the start of the chain has an exact null distribution at each iteration for any number of live points.
-We show that, in general, no single distance-based statistic is sufficient.
-We prove that, at a single iteration and for suitable scores, such statistics become sufficient when the $n$-step Markov kernel is a positive operator, which is guaranteed for any reversible chain run for an even number of steps.
-This includes ensemble proposals built from the other live points, provided the start point is excluded from the proposal set.
-Finally, we describe a two-sided test whose per-iteration null distribution is exact, together with an estimate of the size of any dependence.
 
-In Section~\ref{sec:framework} we state what a test of chain-based replacement should certify, derive an exact per-iteration null distribution for any score, and show that existing tests, including the likelihood insertion index test of~\citet{Fowlie2020} and distance-based diagnostics, are special cases.
-In Section~\ref{sec:sufficiency} we show that distance-based statistics are not sufficient in general, and prove that they become sufficient when the $n$-step Markov kernel is positive.
+In Section~\ref{sec:framework} we state what a test of chain-based replacement should check, derive an exact per-iteration null distribution for any score, and show that existing tests, including the likelihood insertion index test and distance-based diagnostics, are special cases.
+In Section~\ref{sec:sufficiency} we show that tests based on distance scores are not sufficient in general, and prove that they become sufficient when the $n$-step Markov kernel is positive.
 In Section~\ref{sec:practice} we describe the resulting calibrated test, an estimate of the size of any dependence, and rules for implementations.
 We present numerical experiments in Section~\ref{sec:experiments} and discuss limitations and previous work in Section~\ref{sec:discussion}.
+In the main text we focus on the intuition behind each result, and collect the formal statements and proofs in Appendix~\ref{app:proofs}.

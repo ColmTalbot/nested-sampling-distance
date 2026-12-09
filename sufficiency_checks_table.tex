@@ -1,0 +1,30 @@
+\begin{table*}
+    \centering
+    \caption{
+        Single-iteration checks. ``Repeats'' counts replicates in which the chain returned its start point;
+        these are excluded from the log-score statistics and included in the Gaussian-score statistics.
+        $\hat{\Delta}_{\log}$ is the drift estimate of Eq.~\eqref{eq:drift-estimate} with its standard error for $k = -\log||\cdot||$. $T$ is the standardised statistic of Eq.~\eqref{eq:t-window} (approximately standard normal if the sampler is perfect; two-sided) for the log and Gaussian scores.
+        The final column is the KS $p$-value of the distance insertion indices (Section~\ref{sec:special-cases}).
+        All cases use $2\times10^{4}$ replicates except F, which uses $4\times10^{4}$.
+        Cases A--F are described in Section~\ref{sec:numerical-checks}; case D uses $p = 0.9$, and $n$ is the number of steps.
+        Bold entries indicate a failure: any repeats, a drift more than 2.58 standard errors from zero, $|T| > 2.58$, or a KS $p$-value below 0.01.
+    }
+    \label{tab:sufficiency-checks}
+    \begin{tabular}{llllrrrrr}
+        \hline
+        Case & Target & Kernel & $n$ & Repeats & $\hat{\Delta}_{\log}$ & $T_{\log}$ & $T_{\rm Gaussian}$ & rank $p$ \\
+        \hline
+        A & circle & one-sided & $1$ & 0 & $+0.002 \pm 0.006$ & $+0.3$ & $+0.4$ & $0.90$ \\
+        B & torus & same-sign & $1$ & 0 & $+0.002 \pm 0.003$ & $+0.7$ & $+0.6$ & $0.73$ \\
+        B & torus & same-sign & $2$ & 0 & {\boldmath$+0.043 \pm 0.004$} & {\boldmath$+14.2$} & {\boldmath$+21.5$} & {\boldmath$10^{-64}$} \\
+        C & circle & symmetric & $1$ & 0 & $-0.007 \pm 0.006$ & $-1.1$ & $-2.1$ & {\boldmath$<10^{-300}$} \\
+        C & circle & symmetric & $2$ & 0 & {\boldmath$+0.051 \pm 0.007$} & {\boldmath$+8.0$} & {\boldmath$+9.2$} & {\boldmath$10^{-18}$} \\
+        D & bimodal & mode switch & $1$ & 0 & {\boldmath$-1.034 \pm 0.006$} & {\boldmath$-106.5$} & {\boldmath$-110.0$} & {\boldmath$<10^{-300}$} \\
+        D & bimodal & mode switch & $2$ & 0 & {\boldmath$+0.821 \pm 0.008$} & {\boldmath$+84.5$} & {\boldmath$+87.1$} & {\boldmath$<10^{-300}$} \\
+        E & five-ball & random walk & $10$ & {\textbf{216}} & {\boldmath$+0.209 \pm 0.003$} & {\boldmath$+98.6$} & {\boldmath$+106.1$} & {\boldmath$<10^{-300}$} \\
+        % E & five-ball & random walk & $25$ & {\textbf{2}} & {\boldmath$+0.029 \pm 0.002$} & {\boldmath$+14.0$} & {\boldmath$+12.9$} & {\boldmath$10^{-26}$} \\
+        E & five-ball & random walk & $50$ & 0 & $+0.000 \pm 0.002$ & $+0.0$ & $+0.3$ & $0.68$ \\
+        F & circle & positive & $1$ & 0 & {\boldmath$+0.228 \pm 0.006$} & {\boldmath$+49.9$} & {\boldmath$+57.2$} & {\boldmath$<10^{-300}$} \\
+        \hline
+    \end{tabular}
+\end{table*}

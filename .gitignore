@@ -9,3 +9,11 @@
 *.synctex.gz
 main.pdf
 main_*.pdf
+
+# Not part of the compiled paper
+old/
+scripts/
+results/
+notes/
+REVIEW.md
+CLAUDE.md

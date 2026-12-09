@@ -1,0 +1,192 @@
+% Appendix: formal statements and proofs, moved from Sections 2 and 3 so
+% that the main text can describe each result in words.
+
+\section{Formal statements and proofs}\label{app:proofs}
+
+This appendix collects the formal statements and proofs behind the results described in Sections~\ref{sec:framework} and~\ref{sec:sufficiency}.
+
+\subsection{Setup}\label{app:setup}
+
+We use the notation of Section~\ref{sec:setup}, except that we write the $n$-step transition as a kernel, $K^{n}_{\iter}(x, dy)$, the probability that a chain started at $x$ ends in the volume element $dy$.
+Where a density exists, $K^{n}_{\iter}(x, dy) = p_{n}(y \,|\, x)\, dy$; the kernel notation also covers the non-zero probability that the chain stays at its start point.
+Similarly, $\pi_{\iter}(dx)$ is the constrained-prior probability of $dx$.
+The joint distribution of the start and end points, and the distribution they would have if $\varphi$ were an independent draw, are
+\begin{equation}
+    J_{\iter}(dx, dy) = \pi_{\iter}(dx) K^{n}_{\iter}(x, dy),
+    \qquad
+    P_{\iter} = \pi_{\iter} \otimes \pi_{\iter}.
+\end{equation}
+Here $\otimes$ denotes the product distribution, $P_{\iter}(dx, dy) = \pi_{\iter}(dx)\, \pi_{\iter}(dy)$ (two independent draws).
+Because $K_{\iter}$ leaves $\pi_{\iter}$ invariant, both marginals of $J_{\iter}$ equal $\pi_{\iter}$ whenever the live points are correctly distributed.
+The property we want to guarantee at each iteration is
+\begin{equation}\label{eq:h0}
+    {\cal H}_{0}: \quad K^{n}_{\iter}(x, \cdot) = \pi_{\iter} \text{ for } \pi_{\iter}\text{-a.e. } x
+    \iff J_{\iter} = P_{\iter}.
+\end{equation}
+Here ``$\pi_{\iter}$-a.e.'' (almost every) means for all start points except possibly a set with zero prior probability.
+
+If the kernel depends on the other live points, we write $K_{\iter, c}$, where $c$ denotes the other live points ${\cal C}_{\iter}$ and the dead point, and the property must hold for each value of $c$:
+\begin{equation}\label{eq:h0-c}
+    K^{n}_{\iter, c}(x, \cdot) = \pi_{\iter} \text{ for almost every } (x, c).
+\end{equation}
+Then $\varphi$ is independent of the start point and of the other live points jointly; requiring only the average over $c$ to equal $\pi_{\iter}$ would allow $\varphi$ to be independent of each separately but not of both together.
+
+\paragraph{Why independence is the right target.}
+Nested sampling only uses the live points as an unordered set.
+At the next iteration it removes the lowest-likelihood point and chooses a new start point at random, without recording which point started which chain.
+The new live set is therefore unchanged if we swap the labels of the start point and the new point, so its distribution depends only on the average of $J_{\iter}$ and $J^{\top}_{\iter}(dx, dy) = J_{\iter}(dy, dx)$, the distribution of the pair recorded as (new point, start point).
+For a kernel that does not depend on the other live points, and with the $N - 1$ survivors i.i.d.\ from $\pi_{\iter}$, the new live set is i.i.d.\ from $\pi_{\iter}$ if and only if $\tfrac{1}{2}(J_{\iter} + J^{\top}_{\iter}) = P_{\iter}$.
+If this holds, forgetting the labels leaves two independent draws.
+Conversely, for any positive function $f$ the expectation of $\prod_{\theta} f(\theta)$ over the new live set is $(\mathbb{E}_{\pi_{\iter}} f)^{N - 2}\, \mathbb{E}_{J_{\iter}}[f(\theta_{j}) f(\varphi)]$, and this equals $(\mathbb{E}_{\pi_{\iter}} f)^{N}$ for every $f$ only if the averaged distribution is $P_{\iter}$.
+A reversible chain looks the same run backwards, so $J_{\iter} = J^{\top}_{\iter}$ and the condition is exactly ${\cal H}_{0}$.
+For a non-reversible kernel ${\cal H}_{0}$ is sufficient but not necessary; all of the kernels we consider are reversible.
+
+\subsection{Permutation invariance}\label{app:lemma1}
+
+\paragraph{Lemma 1 (permutation invariance).}
+Let ${\cal S}_{\iter} = {\cal C}_{\iter} \cup \{\varphi\}$.
+Under ${\cal H}_{0}$ (in the form of Eq.~\eqref{eq:h0-c} if the kernel depends on the other live points), and with the live points i.i.d.\ from $\pi_{\iter}$ given the threshold, the joint distribution of the $N - 1$ points of ${\cal S}_{\iter}$ given $\theta_{j}$ is permutation invariant (in statistical terms, the points are exchangeable).
+Consequently, for any score $s(x, y)$:
+(a) the rank of $s(\theta_{j}, \varphi)$ among $\{s(\theta_{j}, y)\}_{y \in {\cal S}_{\iter}}$ is uniform on $\{0, \dots, N - 2\}$;
+(b) the centred score $s(\theta_{j}, \varphi) - (N - 1)^{-1}\sum_{y \in {\cal S}_{\iter}} s(\theta_{j}, y)$ has mean zero; and
+(c) if $\theta_{j}$ is chosen uniformly from the survivors, independently of their positions, and $s(x, y) = s(y, x)$, the rank of $s(\theta_{j}, \varphi)$ among the scores of the other $N(N - 1)/2 - 1$ pairs of points of $\{\theta_{j}\} \cup {\cal S}_{\iter}$ is uniform on $\{0, \dots, N(N - 1)/2 - 1\}$, provided ties have probability zero.
+
+\emph{Proof.}
+Under ${\cal H}_{0}$, $\varphi$ is a draw from $\pi_{\iter}$ independent of all live points, and the controls\footnote{The controls are the other live points ${\cal C}_{\iter}$ defined in Section~\ref{sec:setup}. We use the shorter name only in formal statements and proofs.} are i.i.d.\ draws from $\pi_{\iter}$ independent of $\theta_{j}$.
+Hence the $N - 1$ points are i.i.d.\ given $\theta_{j}$, which implies permutation invariance and (a) and (b).
+For (c), $\theta_{j}$ is a uniformly chosen member of $N - 1$ i.i.d.\ survivors, so it is itself a draw from $\pi_{\iter}$ independent of the controls, and all $N$ points are i.i.d.
+Their joint distribution is then unchanged by relabelling them, and every pair is the image of $(\theta_{j}, \varphi)$ under some relabelling, so every pair has the same distribution of rank. $\square$
+
+\subsection{Positive kernels}\label{app:positive}
+
+\paragraph{Definition (drift).}
+For a symmetric score $k(x, y) = \kappa(x - y)$, the drift of Eq.~\eqref{eq:drift} is
+\begin{equation}\label{eq:drift-formal}
+    \Delta^{k}_{\iter}
+    = \mathbb{E}_{J_{\iter}}[k(\theta_{j}, \varphi)] - \mathbb{E}_{P_{\iter}}[k(\theta_{j}, \theta_{l})]
+    = \iint k \, d(J_{\iter} - P_{\iter}).
+\end{equation}
+
+\paragraph{Definition (positive $n$-step kernel).}
+Write $L^{2}(\pi_{\iter})$ for the real- or complex-valued functions (``features'') of position with finite variance under $\pi_{\iter}$, and $\langle f, g \rangle_{\pi_{\iter}} = \mathbb{E}_{\pi_{\iter}}[f \bar{g}]$.
+The kernel $K^{n}_{\iter}$ acts on features by $(K^{n}_{\iter} f)(x) = \mathbb{E}[f(\varphi) \,|\, \theta_{j} = x]$.
+We write $\Pi$ for the kernel of a perfect sampler, $\Pi(x, \cdot) = \pi_{\iter}$, which ignores its starting point.
+We call the $n$-step kernel $K^{n}_{\iter}$ \emph{positive} if $K_{\iter}$ is reversible and $A = K^{n}_{\iter} - \Pi$ is positive semi-definite, i.e.\
+$\langle f, A f \rangle_{\pi_{\iter}} \ge 0$ for every $f \in L^{2}(\pi_{\iter})$, which is Eq.~\eqref{eq:positivity}.
+
+\paragraph{Lemma 2 (even chain lengths are positive).}
+If $K_{\iter}$ is reversible with respect to $\pi_{\iter}$, then $K^{2m}_{\iter}$ is positive for every $m \ge 1$.
+
+\emph{Proof.}
+Reversibility makes $K_{\iter}$ self-adjoint on $L^{2}(\pi_{\iter})$ ($\langle f, K_{\iter} g \rangle_{\pi_{\iter}} = \langle K_{\iter} f, g \rangle_{\pi_{\iter}}$, which is detailed balance written for features), and $K^{m}_{\iter}\Pi = \Pi K^{m}_{\iter} = \Pi = \Pi^{2}$, so $K^{2m}_{\iter} - \Pi = (K^{m}_{\iter} - \Pi)^{2}$ and $\langle f, (K^{2m}_{\iter} - \Pi) f\rangle = ||(K^{m}_{\iter} - \Pi) f||^{2} \ge 0$. $\square$
+
+Some samplers have a stronger property: the one-step kernel $K_{\iter}$ is itself a positive operator ($\langle f, (K_{\iter} - \Pi) f \rangle_{\pi_{\iter}} \ge 0$ for every $f$).
+Then $K^{n}_{\iter} - \Pi = (K_{\iter} - \Pi)^{n}$ is positive semi-definite for every $n$, not only even $n$.
+
+\subsection{Sufficiency}\label{app:prop1}
+
+\paragraph{Proposition 1 (sufficiency).}
+Suppose that
+(i) $K^{n}_{\iter}$ is positive in the sense of Eq.~\eqref{eq:positivity};
+(ii) the score has the representation
+\begin{equation}\label{eq:score-representation}
+    \kappa(r) = a + \int_{\mathbb{R}^{D}} \left[\cos(\xi \cdot r) - 1\right] \mu(d\xi),
+\end{equation}
+for a constant $a$ and a symmetric measure $\mu$ on $\mathbb{R}^{D} \setminus \{0\}$ (a non-negative weighting of wavevectors, the same for $\xi$ and $-\xi$, whose total weight may be infinite) with $\int \min(1, |\xi|^{2})\, \mu(d\xi) < \infty$ (so that the integral converges) and full support (positive weight in every neighbourhood of every wavevector; when the score has a Fourier transform, $\mu(d\xi) = \tilde{k}(\xi)\, d^{D}\xi$ as in Eq.~\eqref{eq:score-fourier}); and
+(iii) $\iint |k| \, d(J_{\iter} + P_{\iter}) < \infty$.
+Then $\Delta^{k}_{\iter} \ge 0$, with equality if and only if ${\cal H}_{0}$ holds.
+
+\emph{Proof.}
+Since $1 - \cos(\xi \cdot r) \ge 0$, Tonelli's theorem (which allows the order of integration to be exchanged for a non-negative integrand; e.g.\ \citealt[theorem~2.37]{Folland1999}) gives $\iiint [1 - \cos(\xi \cdot (x - y))]\, \mu(d\xi)\, d(J_{\iter} + P_{\iter}) = \iint (a - k)\, d(J_{\iter} + P_{\iter})$, which is finite by (iii).
+We may therefore substitute Eq.~\eqref{eq:score-representation} into Eq.~\eqref{eq:drift-formal} and exchange the order of integration.
+$J_{\iter} - P_{\iter}$ has total mass zero (both distributions integrate to one), so the constants $a$ and $-1$ integrate to zero, and
+\begin{align}
+    \Delta^{k}_{\iter} &= \int \mu(d\xi)\, \iint \cos(\xi \cdot (x - y))\, (J_{\iter} - P_{\iter})(dx, dy) \nonumber\\
+    &= \int \mu(d\xi) \, g(\xi),
+    \qquad g(\xi) = \langle e_{\xi}, A \, e_{\xi} \rangle_{\pi_{\iter}}, \label{eq:drift-spectral-formal}
+\end{align}
+where $e_{\xi}(x) = e^{\mathrm{i} \xi \cdot x}$ and we have used that $\mu$ is symmetric and $A$ is self-adjoint.
+Since $g(\xi) = C(\xi)$ of Eq.~\eqref{eq:cross-power}, this is Eq.~\eqref{eq:drift-spectral}.
+Each $g(\xi) \ge 0$ by (i), so $\Delta^{k}_{\iter} \ge 0$.
+The function $g$ is continuous (by dominated convergence, since $|e_{\xi}| = 1$ and $A$ is bounded on $L^{2}(\pi_{\iter})$; dominated convergence allows a limit to be taken inside an integral whose integrand is bounded by an integrable function, e.g.\ \citealt[theorem~2.24]{Folland1999}, and $A$ is bounded because it changes the size of any feature by at most a fixed factor).
+If $\Delta^{k}_{\iter} = 0$ and $g(\xi_{0}) > 0$ for some $\xi_{0}$, then $g > 0$ on a neighbourhood of $\xi_{0}$, which has positive $\mu$-measure (positive weight under $\mu$) because $\mu$ has full support, a contradiction.
+Hence $g(\xi) = ||A^{1/2} e_{\xi}||^{2} = 0$ for every $\xi$.
+The characters (plane waves) $e_{\xi}$ span a dense subspace of $L^{2}(\pi_{\iter})$ (any feature can be approximated arbitrarily well by sums of plane waves, by uniqueness of the Fourier--Stieltjes transform), so $A^{1/2} = 0$, hence $A = 0$ and $K^{n}_{\iter} = \Pi$.
+The converse is Lemma~1(b). $\square$
+
+On a bounded parameter space $g$ is real-analytic (equal to its Taylor series, so it cannot vanish on an open region without vanishing everywhere), so it is enough for the support of $\mu$ to have non-empty interior ($\mu$ gives positive weight to some open region of wavevectors).
+
+\paragraph{A quantitative version.}
+A finite run can only show that the drift is small, not that it is zero.
+If $\mu(d\xi) = m(\xi)\, d\xi$ with $m > 0$, Eq.~\eqref{eq:drift-spectral-formal} and the Cauchy--Schwarz inequality give, for any feature $f(x) = \int \hat{f}(\xi)\, e^{\mathrm{i} \xi \cdot x}\, d\xi$,
+\begin{equation}\label{eq:quantitative-formal}
+    {\rm Cov}\left(f(\theta_{j}), f(\varphi)\right) \le \Delta^{k}_{\iter} \int \frac{|\hat{f}(\xi)|^{2}}{m(\xi)}\, d\xi.
+\end{equation}
+A small drift therefore bounds the dependence only in features that vary slowly compared with the length scale of the score.
+For the Gaussian score $m(\xi) \propto e^{-h^{2}|\xi|^{2}/2}$, so features that vary on scales much shorter than $h$ are effectively unconstrained, which is why we also test several bandwidths at once (Section~\ref{sec:multi-scale}).
+
+\paragraph{Which scores qualify.}\label{app:scores-qualify}
+The Gaussian score $e^{-||x - y||^{2}/2h^{2}}$ has the form of Eq.~\eqref{eq:score-representation} with a finite $\mu$ of full support ($a$ is the total mass of $\mu$).
+The energy-distance score $-||x - y||^{\alpha}$ with $0 < \alpha < 2$ has $a = 0$ and $\mu(d\xi) = C_{\alpha, D}\, |\xi|^{-D-\alpha} d\xi$ for a positive constant $C_{\alpha, D}$~\citep{Sejdinovic2013}, where $D$ is the dimension of the parameter space.
+Any fixed positive-definite linear map applied before taking the norm (for example a diagonal Mahalanobis scaling) preserves these properties.
+The endpoints are excluded deliberately.
+At $\alpha = 2$, $-||x - y||^{2} = 2 x \cdot y$ plus single-argument terms, so $\Delta = 2\,{\rm tr}\,{\rm Cov}(\theta_{j}, \varphi)$ only sees linear correlation of the coordinates.
+In terms of Eq.~\eqref{eq:score-representation}, all of its weight sits at zero frequency, so it is blind to dependence at every other frequency.
+This is the score behind the expected squared jump distance (Section~\ref{sec:special-cases}); for positive kernels it is non-negative, but it is not sufficient.
+For $\alpha > 2$ the score is not conditionally positive definite (it has no representation of the form of Eq.~\eqref{eq:score-representation}).
+
+\paragraph{The log score.}
+The log-distance score $-\log||x - y||$ does not have the form of Eq.~\eqref{eq:score-representation} with an absolutely convergent integral, but it is the limit of rescaled energy-distance scores, $(1 - ||r||^{\alpha})/\alpha \to -\log||r||$ as $\alpha \to 0$.
+On a bounded region, $|(1 - ||r||^{\alpha})/\alpha| \le |\log||r||| + C$ for $0 < \alpha \le 1$ and a constant $C$, so if (iii) holds for the log score, dominated convergence gives $\Delta^{\log}_{\iter} = \lim_{\alpha \to 0} \Delta^{(\alpha)}_{\iter}/\alpha \ge 0$, where $\Delta^{(\alpha)}_{\iter}$ is the energy-distance drift.
+For equality, $\Delta^{(\alpha)}_{\iter}/\alpha = (C_{\alpha, D}/\alpha) \int |\xi|^{-D-\alpha} g(\xi)\, d\xi$ with $C_{\alpha, D}/\alpha$ tending to a positive constant, so by Fatou's lemma (for non-negative integrands, the integral of a limit is at most the limit of the integrals; e.g.\ \citealt[lemma~2.18]{Folland1999}) $\Delta^{\log}_{\iter} = 0$ implies $\int |\xi|^{-D} g(\xi)\, d\xi = 0$, hence $g = 0$ and ${\cal H}_{0}$ holds as before.
+Condition (iii) is essential here: for a chain that returns its start point with positive probability, $-\log||x - y||$ is infinite on a set of positive $J_{\iter}$-probability and $\Delta^{\log}_{\iter} = +\infty$.
+Since any Metropolis chain of finite length can reject every proposal, this is why we base the test on a bounded score in practice (Section~\ref{sec:choice-of-score}).
+
+\subsection{Proposals built from the other live points}\label{app:prop2}
+
+\paragraph{Proposition 2 (proposals built from the other live points).}
+Let the kernel depend on the controls and the dead point, collectively $c$, as in differential-evolution moves $y \to y + \gamma(\theta_{a} - \theta_{b})$ with $\theta_{a}, \theta_{b} \in {\cal C}_{\iter}$, or ellipsoids fit to the controls.
+Suppose that, for every fixed $c$, $K_{\iter, c}$ is reversible with respect to $\pi_{\iter}$, $K^{n}_{\iter, c}$ is positive, and $K_{\iter, c}$ does not otherwise depend on $\theta_{j}$.
+Let $k$ satisfy (ii) and (iii).
+Then $\Delta^{k}_{\iter} \ge 0$, with equality if and only if ${\cal H}_{0}$ holds in the form of Eq.~\eqref{eq:h0-c}, i.e.\ $\varphi \sim \pi_{\iter}$ independently of the start point \emph{and} of every other live point.
+
+\emph{Proof.}
+Given the dead point, the survivors are i.i.d.\ from $\pi_{\iter}$, so $\theta_{j} \sim \pi_{\iter}$ independently of $c$.
+For fixed $c$, Proposition~1 applies to $J_{\iter, c}(dx, dy) = \pi_{\iter}(dx) K^{n}_{\iter, c}(x, dy)$ and gives $\Delta_{\iter, c} \ge 0$.
+The control $\theta_{l}$ in Eq.~\eqref{eq:drift-formal} is also independent of $\theta_{j}$, so $\Delta^{k}_{\iter} = \mathbb{E}_{c}[\Delta_{\iter, c}] \ge 0$.
+Equality requires $K^{n}_{\iter, c}(x, \cdot)$ not to depend on $x$ for almost every $c$.
+By invariance, $\int \pi_{\iter}(dx) K^{n}_{\iter, c}(x, \cdot) = \pi_{\iter}$, so that common distribution is $\pi_{\iter}$ itself, which does not depend on $c$ either. $\square$
+
+\subsection{Whole runs}\label{app:cor1}
+
+\paragraph{Corollary 1 (whole run).}
+Suppose the initial live points are drawn i.i.d.\ from the prior and every iteration satisfies the conditions of Proposition~1 or~2.
+Then all live sets are i.i.d.\ from their constrained priors if and only if $\Delta^{k}_{\iter} = 0$ for every $\iter$.
+The first iteration at which ${\cal H}_{0}$ fails has $\Delta^{k}_{\iter} > 0$.
+
+\emph{Proof.}
+If $\Delta^{k}_{\iter} = 0$ at every iteration, then by induction the live points going into each iteration are i.i.d., so Proposition~1 or~2 gives ${\cal H}_{0}$ and the new live set is again i.i.d.
+Conversely, if every live set is i.i.d., the expected sum of $k$ over all pairs of points in the new live set takes the value it has for independent draws.
+Pairs that do not involve $\varphi$ already have this value, and so does each pair $(\theta_{l}, \varphi)$ with $\theta_{l}$ a control, because $\varphi \sim \pi_{\iter}$ given the controls.
+The remaining pair $(\theta_{j}, \varphi)$ must therefore have it too, which is $\Delta^{k}_{\iter} = 0$.
+Finally, the live points going into the first iteration at which ${\cal H}_{0}$ fails are correctly distributed, so Proposition~1 or~2 gives $\Delta^{k}_{\iter} > 0$. $\square$
+
+\subsection{The distance insertion index}\label{app:index}
+
+\paragraph{Corollary 2 (distance insertion index).}
+Let $||\cdot||$ be a fixed norm (for example after a fixed diagonal rescaling), $d_{\varphi} = ||\theta_{j} - \varphi||$, and $F_{\iter}(\ell) = {\rm Pr}(||x - y|| < \ell)$ for $x, y$ drawn independently from $\pi_{\iter}$.
+Suppose the controls are i.i.d.\ from $\pi_{\iter}$ and independent of $(\theta_{j}, \varphi)$, which holds under the conditions of Proposition~1, and under those of Proposition~2 when the controls are the test set of Section~\ref{sec:ensemble} and everything is conditioned on the proposal set.
+Then:
+(a) if $(a_{1}, b_{1}), \dots, (a_{Q}, b_{Q})$ are disjoint pairs of controls, chosen independently of their positions, the number $R'$ of these pairs with $||a_{q} - b_{q}|| < d_{\varphi}$ satisfies $R' \,|\, d_{\varphi} \sim {\rm Binomial}(Q, F_{\iter}(d_{\varphi}))$;
+(b) as $N \to \infty$ with $\pi_{\iter}$ and the kernel held fixed, the distance insertion index divided by the number of reference pairs, $R_{\iter} / [N(N - 1)/2 - 1]$, converges in probability to $F_{\iter}(d_{\varphi})$;
+(c) if $R'$ is uniform on $\{0, \dots, Q\}$ for every $Q$, or if $R_{\iter} / [N(N - 1)/2 - 1]$ converges in distribution to the uniform distribution on $[0, 1]$, then $d_{\varphi}$ has the distribution function $F_{\iter}$, so $\Delta^{k}_{\iter} = 0$ for every score $k(x, y) = \kappa(||x - y||)$ satisfying (iii), and under the conditions of Proposition~1 or~2, ${\cal H}_{0}$ holds.
+
+\emph{Proof.}
+(a) Given $d_{\varphi}$, the indicators of $||a_{q} - b_{q}|| < d_{\varphi}$ are independent with mean $F_{\iter}(d_{\varphi})$.
+(b) Of the $N(N - 1)/2 - 1$ reference pairs, $(N - 2)(N - 3)/2$ are pairs of controls, and given $(\theta_{j}, \varphi)$ the fraction of these closer together than $d_{\varphi}$ has mean $F_{\iter}(d_{\varphi})$, and since each pair of controls shares a point with only $O(N)$ of the $O(N^{2})$ others, and pairs that share no point are independent, its variance is $O(1/N)$, so it converges in probability to $F_{\iter}(d_{\varphi})$; the remaining $2(N - 2)$ pairs, which contain $\theta_{j}$ or $\varphi$, are a fraction $O(1/N)$ of the total.
+(c) Write $U = F_{\iter}(d_{\varphi})$.
+By (a), ${\rm Pr}(R' = r) = \binom{Q}{r} \langle U^{r} (1 - U)^{Q - r} \rangle$, and this is $1/(Q + 1)$ for every $r$ if and only if $\langle U^{\nu} \rangle = 1/(\nu + 1)$ for $\nu = 1, \dots, Q$.
+If this holds for every $Q$, all moments of $U$ match those of the uniform distribution, so $U$ is uniform, because a distribution on $[0, 1]$ is determined by its moments.
+By (b), the second condition also gives that $U$ is uniform.
+Since $F_{\iter}$ is non-decreasing, ${\rm Pr}(d_{\varphi} < \ell) \le {\rm Pr}(U \le F_{\iter}(\ell)) = F_{\iter}(\ell)$ and ${\rm Pr}(d_{\varphi} \ge \ell) \le {\rm Pr}(U \ge F_{\iter}(\ell)) = 1 - F_{\iter}(\ell)$, so ${\rm Pr}(d_{\varphi} < \ell) = F_{\iter}(\ell)$ for every $\ell$, and $d_{\varphi}$ has the same distribution as the distance between two independent draws from $\pi_{\iter}$.
+Every score of the form $\kappa(||x - y||)$ then has the same mean for $(\theta_{j}, \varphi)$ as for $(\theta_{j}, \theta_{l})$, so $\Delta^{k}_{\iter} = 0$, and applying Proposition~1 or~2 to the Gaussian score with the same norm gives ${\cal H}_{0}$. $\square$

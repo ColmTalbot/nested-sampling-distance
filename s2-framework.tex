@@ -1,77 +1,58 @@
-% Section 2 of the restructured paper: the framework, with existing tests as
-% special cases. Formal statements are followed by an "In words" reading.
+% Section 2: the framework, with existing tests as special cases.
+% Results are described in words; formal statements and proofs are in
+% Appendix A (appendix-proofs.tex).
 
 \section{Testing chain-based replacement}\label{sec:framework}
 
 There is a rich and continuing discussion of diagnostics for nested sampling~\citep[e.g.,][]{Buchner2014b, Higson2019b, Buchner2021a, Fowlie2020}.
-In this section we set out what a diagnostic for chain-based replacement should certify, and show that a single exchangeability argument gives an exact per-iteration null distribution for a broad family of tests.
+In this section we set out what a diagnostic for chain-based replacement should check, and show that a single permutation-invariance argument gives an exact per-iteration null distribution for a broad family of tests.
 Existing tests, and the natural distance-based ones, are special cases of this family.
 
-\subsection{What we want to certify}\label{sec:setup}
+\subsection{What we want to guarantee}\label{sec:setup}
 
-Consider iteration $\omega$ of the sampler, with likelihood threshold ${\cal L}_{\omega}$ and constrained prior $\pi_{\omega} \equiv \pi_{{\cal L} > {\cal L}_{\omega}}$.
+Consider iteration $\iter$ of the sampler, with likelihood threshold ${\cal L}_{\iter}$ and constrained prior $\pi_{\iter} \equiv \pi_{{\cal L} > {\cal L}_{\iter}}$.
 We write $N \equiv n_{\rm live}$ for the number of live points and $n \equiv n_{\rm steps}$ for the number of MCMC steps.
 After the dead point is removed there are $N - 1$ surviving live points.
-One of them, $\theta_{j}$, is chosen uniformly at random as the start of the chain, and the remaining $N - 2$ survivors, excluding both $\theta_{j}$ and the dead point, form the set ${\cal C}_{\omega}$ of other live points.
-The chain uses a Markov transition kernel $K_{\omega}$ that leaves $\pi_{\omega}$ invariant, and after $n$ steps it returns $\varphi \sim K^{n}_{\omega}(\theta_{j}, \cdot)$.
-The kernel may also depend on the other live points, as for ensemble proposals that step along differences between live points; in that case the start point must not be among the points the proposal draws on (Section~\ref{sec:sufficiency-results}).
-We write $\Pi$ for the kernel of a perfect sampler, $\Pi(x, \cdot) = \pi_{\omega}$, which ignores its starting point.
-The joint law of the start and end points, and the law they would have if $\varphi$ were an independent draw, are
-\begin{equation}
-    J_{\omega}(dx, dy) = \pi_{\omega}(dx) K^{n}_{\omega}(x, dy),
-    \qquad
-    P_{\omega} = \pi_{\omega} \otimes \pi_{\omega}.
+One of them, $\theta_{j}$, is chosen uniformly at random as the start of the chain, and the remaining $N - 2$ survivors, excluding both $\theta_{j}$ and the dead point, form the set ${\cal C}_{\iter}$ of other live points.
+We write $p_{n}(\varphi \,|\, \theta_{j})$ for the probability density of the new point $\varphi$ after $n$ steps, given that the chain started at $\theta_{j}$.\footnote{A Metropolis chain can reject every proposal, so $p_{n}$ generally contains a delta function at $\varphi = \theta_{j}$. This changes nothing below except where we say so; Appendix~\ref{app:proofs} uses notation that handles it directly.}
+We assume throughout that chain is invariant; it evolves one point drawn from the constrained prior into another point drawn from the same distribution,
+\begin{equation}\label{eq:invariance}
+    \int d^{D}\theta_{j}\, \pi_{\iter}(\theta_{j})\, p_{n}(\varphi \,|\, \theta_{j}) = \pi_{\iter}(\varphi).
 \end{equation}
-Because $K_{\omega}$ leaves $\pi_{\omega}$ invariant, both marginals of $J_{\omega}$ equal $\pi_{\omega}$ whenever the live points are correctly distributed.
-The property we want to certify at each iteration is
-\begin{equation}\label{eq:h0}
-    {\cal H}_{0}: \quad K^{n}_{\omega}(x, \cdot) = \pi_{\omega} \text{ for } \pi_{\omega}\text{-a.e. } x
-    \iff J_{\omega} = P_{\omega}.
-\end{equation}
-
-If the kernel depends on the other live points, we write $K_{\omega, c}$, where $c$ denotes the other live points ${\cal C}_{\omega}$ and the dead point, and the property must hold for each value of $c$:
-\begin{equation}\label{eq:h0-c}
-    K^{n}_{\omega, c}(x, \cdot) = \pi_{\omega} \text{ for almost every } (x, c).
-\end{equation}
-Then $\varphi$ is independent of the start point and of the other live points jointly; requiring only the average over $c$ to equal $\pi_{\omega}$ would allow $\varphi$ to be independent of each separately but not of both together.
-
-\emph{In words:} the following two statements are equivalent.
-(1) Wherever the chain starts, after $n$ steps it is distributed exactly as the constrained prior.
-(2) The pair (start point, new point) looks exactly like two independent draws from the constrained prior; equivalently, the new point is independent of the start point.
-Statement (1) is the natural description of a good sampler, and statement (2) is the form our statistics work with.
-Note that it is not enough for the new point on its own to be distributed as $\pi_{\omega}$: any $\pi_{\omega}$-invariant kernel achieves that, including one that never moves.
+The MCMC proposal may also depend on the other live points, as for ensemble proposals that step along differences between live points; in that case the start point must not be among the points the proposal draws on (Section~\ref{sec:ensemble}).
+It is not enough for the new point on its own to be distributed as $\pi_{\iter}$:
+any invariant chain achieves that, including one that never moves.
 What matters is the \emph{joint} behaviour of the start and end points.
 
-\paragraph{Why independence is the right target.}
-Nested sampling only uses the live points as an unordered set.
-At the next iteration it removes the lowest-likelihood point and chooses a new start point at random, without recording which point started which chain.
-The new live set is therefore unchanged if we swap the labels of the start point and the new point, so its distribution depends only on the average of $J_{\omega}$ and $J^{\top}_{\omega}(dx, dy) = J_{\omega}(dy, dx)$, the law of the pair recorded as (new point, start point).
-For a kernel that does not depend on the other live points, and with the $N - 1$ survivors i.i.d.\ from $\pi_{\omega}$, the new live set is i.i.d.\ from $\pi_{\omega}$ if and only if $\tfrac{1}{2}(J_{\omega} + J^{\top}_{\omega}) = P_{\omega}$.
-If this holds, forgetting the labels leaves two independent draws.
-Conversely, for any positive function $f$ the expectation of $\prod_{i} f(\theta_{i})$ over the new live set is $(\mathbb{E}_{\pi_{\omega}} f)^{N - 2}\, \mathbb{E}_{J_{\omega}}[f(\theta_{j}) f(\varphi)]$, and this equals $(\mathbb{E}_{\pi_{\omega}} f)^{N}$ for every $f$ only if the averaged law is $P_{\omega}$.
-A reversible chain looks the same run backwards, so $J_{\omega} = J^{\top}_{\omega}$ and the condition is exactly ${\cal H}_{0}$.
-For a non-reversible kernel ${\cal H}_{0}$ is sufficient but not necessary; all of the kernels we consider are reversible.
-
-\emph{In words:} nested sampling forgets which live point a chain started from, so only dependence that survives shuffling the labels ``start'' and ``new'' can harm it.
-For a reversible chain shuffling the labels changes nothing, so the new point must be independent of its start.
+Specifically, the property we want at each iteration, ${\cal H}_{0}$, is that the chain forgets where it started:
+\begin{equation}\label{eq:h0-density}
+    {\cal H}_{0}: \quad p_{n}(\varphi \,|\, \theta_{j}) = \pi_{\iter}(\varphi) \quad \text{for every start point } \theta_{j}.
+\end{equation}
+Multiplying both sides by $\pi_{\iter}(\theta_{j})$ gives an equivalent form: the joint density of the start and new points factorises, $p(\theta_{j}, \varphi) = \pi_{\iter}(\theta_{j})\, \pi_{\iter}(\varphi)$, so the pair looks exactly like two independent draws from the constrained prior.
+The first form is the natural description of a good sampler, and the second is the form our tests work with.
+If the kernel also depends on the other live points ${\cal C}_{\iter}$, ${\cal H}_{0}$ must hold whatever those points are, $p_{n}(\varphi \,|\, \theta_{j}, {\cal C}_{\iter}) = \pi_{\iter}(\varphi)$, so that the new point is independent of the start point and of the other live points together, not just of each separately.
+Appendix~\ref{app:setup} states ${\cal H}_{0}$ formally and describes why this is the correct condition.
 
 \subsection{An exact per-iteration null for any score}\label{sec:necessity}
 
-\paragraph{Lemma 1 (exchangeability).}
-Let ${\cal S}_{\omega} = {\cal C}_{\omega} \cup \{\varphi\}$.
-Under ${\cal H}_{0}$ (in the form of Eq.~\eqref{eq:h0-c} if the kernel depends on the other live points), and with the live points i.i.d.\ from $\pi_{\omega}$ given the threshold, the $N - 1$ points of ${\cal S}_{\omega}$ are exchangeable given $\theta_{j}$.
-Consequently, for any score $s(x, y)$:
-(a) the rank of $s(\theta_{j}, \varphi)$ among $\{s(\theta_{j}, y)\}_{y \in {\cal S}_{\omega}}$ is uniform on $\{0, \dots, N - 2\}$; and
-(b) the centred score $s(\theta_{j}, \varphi) - (N - 1)^{-1}\sum_{y \in {\cal S}_{\omega}} s(\theta_{j}, y)$ has mean zero.
-
-\emph{Proof.}
-Under ${\cal H}_{0}$, $\varphi$ is a draw from $\pi_{\omega}$ independent of all live points, and the controls\footnote{The controls are the other live points ${\cal C}_{\omega}$ defined in Section~\ref{sec:setup}. We use the shorter name only in formal statements and proofs.} are i.i.d.\ draws from $\pi_{\omega}$ independent of $\theta_{j}$.
-Hence the $N - 1$ points are i.i.d.\ given $\theta_{j}$, which implies exchangeability and both consequences. $\square$
-
-\emph{In words:} if the sampler is perfect, the new point is just one more independent live point.
-However we choose to compare points with the start point, the new point is equally likely to fall anywhere in the ranking of the other live points, and its score is on average the same as theirs.
+All tests in this paper rest on one observation (Lemma~1, Appendix~\ref{app:lemma1}).
+Under ${\cal H}_{0}$ the new point is just one more independent draw from the constrained prior, indistinguishable from the other live points.
+Pick any \emph{score} $s(x, y)$ that compares a point $y$ with the start point $x$, for example the distance between them, and compute it for the new point and the $N - 2$ other live points.
+Whatever score we choose, the new point's score is equally likely to fall anywhere in the ranking of these $N - 1$ scores, and on average it equals their mean.
+Writing $R_{\iter}$ for the rank of the new point's score and $\bar{s}_{\iter}$ for the mean of the $N - 1$ scores,
+\begin{align}
+    {\rm Pr}(R_{\iter} = r) &= \frac{1}{N - 1} \quad \text{for } r = 0, \dots, N - 2, \label{eq:lemma1}\\
+    \left\langle s(\theta_{j}, \varphi) - \bar{s}_{\iter} \right\rangle &= 0. \label{eq:lemma1-mean}
+\end{align}
 These are exact statements about a single iteration, for any $N$, with no asymptotic approximation.
-Every test in this paper is built on this observation; the tests differ only in the choice of score.
+The tests differ only in the choice of score.
+Apart from the likelihood, the scores we use depend only on the separation $r = x - y$ of the two points and are large when the points are close, so we write them as $k(x, y) = \kappa(r)$.
+We consider three such scores, compared in Section~\ref{sec:choice-of-score}:
+\begin{align}
+    k(x, y) &= e^{-||x - y||^{2}/2h^{2}} &\text{(Gaussian, with bandwidth } h\text{)}, \label{eq:score-gaussian}\\
+    k(x, y) &= -||x - y||^{\alpha}, &\text{(energy distance)}, \label{eq:score-energy} 0 < \alpha < 2\\
+    k(x, y) &= -\log||x - y|| &\text{(log distance)}. \label{eq:score-log}
+\end{align}
 
 \subsection{Existing tests as special cases}\label{sec:special-cases}
 
@@ -82,23 +63,26 @@ This score ignores the start point, so the test checks that new points have the 
 For example, a sampler that returns a tiny perturbation of a randomly chosen live point produces correctly distributed new points that are clearly not independent draws, and at any single iteration this test is not guaranteed to detect it; over a run, the resulting degradation of the live set may still be detected.
 Similarly, for a model with an exact symmetry the test cannot tell which mode a new point is in, so it can be passed while preferentially sampling one mode.
 
-\paragraph{Distance insertion index.}
-A natural score that does depend on the start point is the distance from it, $s(x, y) = -||x - y||$.
-Up to reversing the order, the rank in Lemma~1(a) is then the number of other live points closer to the start than the new point: the new point's insertion index in the list of live points ordered by distance from the start.
-We use the Mahalanobis distance with a diagonal covariance matrix given by the variance in each dimension of all of the points being compared, $\{\theta_{j}\} \cup {\cal S}_{\omega}$, so that the new point and the other live points are treated identically.
-The most common failure is that the new point is closer to the start than an independent point would be, so the index is skewed towards small values.
-This is particularly clear for multi-modal targets when the proposal cannot easily jump between modes.
-With two well-separated and equally weighted modes, no more than approximately half of the other live points will be closer to the start than the new point.
-
 \paragraph{Jump distances.}
-A closely related diagnostic is the relative jump distance (RJD) of~\citet{Buchner2024}, which builds on the suggestion of~\citet{Buchner2014b} to compare new points with the existing live points by distance.
-The RJD is the Mahalanobis distance between the start and end of the walk, divided by a reference distance: the MLFriends radius, a bootstrap estimate of the typical nearest-neighbour separation between live points.
-A run is summarised by the geometric mean of the RJD and by the fraction of jumps with RJD $> 1$; \citet{Buchner2024} associate trustworthy runs empirically with a geometric mean above 1.1, or a fraction above 0.7.
+A related diagnostic is the relative jump distance (RJD) of~\citet{Buchner2014b,Buchner2024}, the Mahalanobis distance between the start and end of the walk, divided by a reference distance.
+Specifically, the RJD uses a bootstrap estimate of the typical nearest-neighbour separation between live points.
+A nested sampling analysis is summarised by the geometric mean of the RJD and by the fraction of jumps with RJD $> 1$; \citet{Buchner2024} associate trustworthy runs empirically with a geometric mean above 1.1, or a fraction above 0.7.
 The geometric mean is the exponential of the average log jump distance relative to $\log r$, so it is closely related to the log-distance score of Section~\ref{sec:choice-of-score}, centred on a fixed reference scale rather than on the distances from the same start point to the other live points.
-The RJD targets the same failure as the distance insertion index, a walk that does not travel far enough from its start, but because it compares the jump with a single typical scale its thresholds must be calibrated empirically, whereas the distance insertion index has the exact null of Lemma~1.
+The RJD targets a walk that does not travel far enough from its start, but because it compares the jump with a single typical scale its thresholds must be calibrated empirically.
 \citet{Buchner2024} motivates the RJD by the expected squared jump distance, which corresponds to the score $-||x - y||^{2}$ discussed in Section~\ref{sec:scores-qualify}, and describes good mixing in this sense as necessary, but not sufficient, for a correct result.
 
-\emph{In words:} each of these tests compares the new point with the other live points in a particular way.
+\paragraph{Distance insertion index.}
+
+A natural combination of the previous two tests, is to rank the jump distance with the distances between other pairs of live points.
+We define the distance insertion index $R_{\iter}$ as the number of pairs of points of $\{\theta_{j}\} \cup {\cal S}_{\iter}$, other than $(\theta_{j}, \varphi)$, that are closer together than $\theta_{j}$ and $\varphi$.
+Under ${\cal H}_{0}$, and provided the start point is chosen uniformly from the surviving live points (Section~\ref{sec:implementation}), all $N$ points are independent draws from $\pi_{\iter}$, so relabelling them does not change their joint distribution, and the pair $(\theta_{j}, \varphi)$ is equally likely to hold any place in the list:
+$R_{\iter}$ is uniform on $\{0, \dots, N(N - 1)/2 - 1\}$ (Lemma~1(c), Appendix~\ref{app:lemma1}).
+We use the Mahalanobis distance with a diagonal covariance matrix given by the variance in each dimension of all $N$ points.
+The most common failure is that the new point is closer to the start than an independent point would be, so the index is skewed towards small values.
+This is particularly clear for multi-modal targets when the proposal cannot easily jump between modes.
+With two well-separated and equally weighted modes, about half of the pairs lie in different modes and are longer than any jump within a mode, so the index of a chain that stays in its starting mode is no more than about half its largest value.
+
+Each of these tests compares the new point with the other live points in a particular way.
 The likelihood test cannot see where the chain started.
 The distance tests can, but, as we show next, comparing distances alone does not in general guarantee that the new point is independent of the start.
 Section~\ref{sec:sufficiency} identifies when it does.

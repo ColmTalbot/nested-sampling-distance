@@ -51,6 +51,8 @@
 \usepackage{graphicx}	% Including figure files
 \usepackage{amsmath}	% Advanced maths commands
 \usepackage{xcolor}	% Red text marks proposed changes
+% Iteration index.
+\newcommand{\iter}{i}
 \usepackage{algorithm}	% Algorithm box for the test
 \usepackage{algpseudocode}
 \usepackage{tikz}	% Flow chart for reading the test
@@ -82,10 +84,12 @@
 % If you need two or more lines of authors, add an extra line using
 \author[C.~Talbot]{
 Colm Talbot,$^{1,2}$\thanks{colm.talbot@princeton.edu}
+Metha Prathaban$^{3}$
 \\
 % List of institutions
 $^{1}$Research Computing, Princeton University, Princeton, NJ 08544, USA\\
-$^{2}$Department of Physics, Princeton University, Princeton, NJ 08544, USA
+$^{2}$Department of Physics, Princeton University, Princeton, NJ 08544, USA\\
+$^{3}$School of Mathematical Sciences, University of Southampton, UK
 }
 
 % These dates will be filled out by the publisher
@@ -102,14 +106,14 @@ $^{2}$Department of Physics, Princeton University, Princeton, NJ 08544, USA
 
 % Abstract of the paper
 \begin{abstract}
-Nested sampling is widely used for Bayesian inference in astrophysics, and many implementations generate each new live point by running a short Markov chain from an existing live point.
-The resulting analysis assumes that the live points remain independent draws from the constrained prior, which for a reversible chain requires each new point to be independent of its starting point, but existing diagnostics test necessary conditions only.
-We show that the insertion index framework of Fowlie et al.\ (2020) extends to any score comparing the new point with the start of the chain, with an exact null distribution at each iteration for any number of live points.
-However, no single distance-based statistic is sufficient in general: we construct reversible samplers that pass distance tests while remaining strongly dependent on their starting point.
-We then show that this failure is removed by a simple condition.
-If the chain leaves the constrained prior invariant, has a length fixed before it starts, and is reversible and run for an even number of steps (or is otherwise a positive operator), then for suitable bounded scores the expected drift of the score at an iteration whose live points are correctly distributed is non-negative, and vanishes if and only if the new point is independent of the start point.
-For ensemble proposals built from the other live points, provided the start point is excluded from the proposal set, the new point is then independent of the whole live set.
-This yields a two-sided test with an exact per-iteration null distribution, together with an estimate of the size of any dependence, which we demonstrate on toy problems.
+Nested sampling is widely used in astrophysics, and many implementations generate each new live point by running a short Markov chain from an existing live point.
+The analysis assumes that the live points remain independent draws from the constrained prior, which requires each new point to be independent of its start point.
+Existing diagnostics can detect failures but cannot confirm success.
+For example, the likelihood insertion index test of \citet{Fowlie2020} can pass if the new point is a small perturbation of start point, or the chain does not move between disconnected modes.
+We show that its ranking argument holds for any score comparing a point with the start of the chain, such as the distance between them, giving tests with an exact null distribution at every iteration for any number of live points.
+No single distance score is sufficient in general: we construct samplers that pass such tests while remaining dependent on their start point.
+We then prove that suitable distance scores are sufficient if the chain targets the constrained prior, takes an even number of steps fixed in advance, and satisfies a simple symmetry condition (reversibility), which holds for many widely used MCMC proposals, including ensemble proposals that exclude the start point.
+The result is a consistent test of a necessary and sufficient condition, together with an estimate of the size of any dependence, which we demonstrate on toy problems.
 \end{abstract}
 
 % Select between one and six entries from the list of approved keywords.
@@ -144,8 +148,8 @@ methods: data analysis -- methods: statistical -- software: data analysis
 
 \section*{Acknowledgements}
 
-We thank Frederic Koehler for helpful discussions.
-This work was done in collaboration with Claude Opus 5.5, a large language model developed by Anthropic, which assisted with the derivations, numerical experiments and drafting of the text.
+We thank Sylvia Biscoveanu and Frederic Koehler for helpful discussions at various stages of this work.
+This work made use of Claude Opus 5.5, a large language model developed by Anthropic, which assisted with the derivations, numerical experiments and drafting of the text.
 
 %%%%%%%%%%%%%%%%%%%% REFERENCES %%%%%%%%%%%%%%%%%%
 
@@ -166,6 +170,11 @@ This work was done in collaboration with Claude Opus 5.5, a large language model
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+%%%%%%%%%%%%%%%%%%%% APPENDICES %%%%%%%%%%%%%%%%%%%%
+
+\appendix
+\input{appendix-proofs}
+% \input{appendix-samplers}
 
 % Don't change these lines
 \bsp	% typesetting comment
