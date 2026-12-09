@@ -12,7 +12,7 @@ main_*.pdf
 
 # Not part of the compiled paper
 old/
-scripts/
+__pycache__/
 results/
 notes/
 REVIEW.md
