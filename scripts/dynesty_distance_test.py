@@ -33,6 +33,12 @@ Distances are Euclidean in the unit cube (samples_u) after scaling each
 coordinate by its standard deviation over {theta_j} u controls u {phi}.
 Periodic parameters are not wrapped.
 
+The distance insertion index is the global (all-pairs) index of the paper:
+the number of pairs of points of {theta_j} u controls u {phi}, other than
+(theta_j, phi), that are closer together than theta_j and phi.  Under the
+null hypothesis it is uniform on {0, ..., N(N-1)/2 - 1}.  It is computed from
+all the controls, without splitting them into a proposal set and a test set.
+
 Usage:
     python scripts/dynesty_distance_test.py RESULTS.pkl [--json OUT.json]
     python scripts/dynesty_distance_test.py --self-check
@@ -83,17 +89,21 @@ def iteration_scores(theta_j, controls, phi, survivor_logl, logl_phi):
     group = np.vstack([theta_j, controls, phi])           # theta_j, S
     sd = group.std(axis=0)
     dist = np.linalg.norm((group[1:] - theta_j) / sd, axis=1)  # controls, phi
+    # Global distance insertion index: rank of |theta_j - phi| among the
+    # distances of all other pairs of the N points (same scaling).
+    pairs = pdist(group / sd)
+    d_jphi = pairs[len(group) - 2]   # condensed index of the pair (0, N - 1)
     out = dict(
         moved=bool(np.any(phi != theta_j)),
         duplicate=bool(np.any(dist[:-1] == 0)),
-        dist_rank=int((dist[:-1] < dist[-1]).sum()),
+        dist_rank=int((pairs < d_jphi).sum()),
         like_rank=int((survivor_logl < logl_phi).sum()),
     )
     if out["moved"] and not out["duplicate"]:
         out["c_log"], out["v_log"] = centred(-np.log(dist))
     else:
         out["c_log"], out["v_log"] = np.nan, np.nan
-    h = np.median(pdist(group / sd))
+    h = np.median(pairs)
     out["c_rbf"], out["v_rbf"] = centred(np.exp(-0.5 * (dist / h) ** 2))
     out["bank"] = bank_scores(dist, h)
     return out
@@ -239,7 +249,8 @@ def group_summary(rows, rng, with_windows):
         t_rbf=t_stat(col["c_rbf"], col["v_rbf"]),
         t_log=t_stat(col["c_log"], col["v_log"]),
         drift_log=d, drift_log_err=d_err, distance_ratio=float(np.exp(-d)),
-        dist_rank_p=ks_uniform(col["dist_rank"], nlive - 1, rng),
+        dist_rank_p=ks_uniform(col["dist_rank"], nlive * (nlive - 1) // 2,
+                               rng),
         like_rank_p=ks_uniform(col["like_rank"], nlive, rng),
         bank_t_max=None, bank_p=None,
     )

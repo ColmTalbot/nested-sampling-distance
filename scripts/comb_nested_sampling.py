@@ -31,15 +31,9 @@ Per run we record the log-evidence error and, over the whole run:
     under H0),
   * the number of iterations in which the chain never moved.
 
-Usage:
-    python scripts/comb_nested_sampling.py            # all cases
-    python scripts/comb_nested_sampling.py --quick    # smoke test
-Writes results/comb_runs.json and comb_table.tex.
+This module only simulates; scripts/comb_sweep.py runs it for each M and
+saves the results, and scripts/plot_comb.py makes the figure.
 """
-import argparse
-import json
-import os
-
 import numpy as np
 from scipy import stats
 from scipy.special import i0e, logsumexp
@@ -52,8 +46,6 @@ N_STEPS = 2
 SIG = 0.05
 N_PERM = 500
 LOGZ_TRUE = np.log(i0e(KAPPA)) + KAPPA
-CASES = [("exact", 1), ("exact", 20), ("exact", 100),
-         ("sticky", 1), ("sticky", 4), ("sticky", 20), ("sticky", 100)]
 
 
 def chord(dtheta):
@@ -194,58 +186,3 @@ def run_case(kind, M, seed, runs):
         dist_p=[ks_uniform(r, N * (N - 1) // 2, prng) for r in dist_rank],
         never_moved=never_moved.tolist(),
     )
-
-
-def write_table(results, path):
-    Z = 2.576
-    rows = []
-    for r in results:
-        dz = np.array(r["dlogz"])
-        frac = lambda x: f"{np.mean(x):.2f}"
-        label = "exact" if r["kind"] == "exact" else "sticky"
-        rows.append(
-            f"        {label} & {r['M']} & ${np.round(dz.mean(), 2) + 0.0:+.2f} \\pm {dz.std(ddof=1) / np.sqrt(len(dz)):.2f}$ & "
-            f"{dz.std(ddof=1):.2f} & "
-            f"{frac(np.abs(r['t_median']) > Z)} & {frac(np.array(r['p_bank']) < 0.01)} & "
-            f"{frac(np.abs(r['t_log']) > Z)} & {frac(np.array(r['like_p']) < 0.01)} & "
-            f"{frac(np.array(r['dist_p']) < 0.01)} & {frac(np.array(r['never_moved']) > 0)} \\\\")
-    n_runs = results[0]["runs"]
-    table = r"""\begin{table*}
-    \centering
-    \caption{Nested sampling on a comb of $M$ identical modes ($N = """ + str(N_LIVE) + r"""$, """ + str(n_runs) + r""" runs per row). ``Sticky'' is a positive kernel that moves to a uniformly random mode but takes """ + {1: "one", 2: "two", 4: "four"}.get(N_STEPS, str(N_STEPS)) + r""" short reflected random-walk steps within the mode; ``exact'' draws a fresh point within the mode. $\delta \ln {\cal Z}$ is the mean error in the log evidence with its standard error, and ``sd'' is its standard deviation over runs. The remaining columns give the fraction of runs that fail each test at the $p < 0.01$ level over the whole run: the Gaussian score with the median bandwidth, the multi-scale test of Section~\ref{sec:multi-scale}, the log score, the likelihood and distance insertion index tests, and the count of chains that never moved.}
-    \label{tab:comb}
-    \begin{tabular}{lrrrrrrrrr}
-        \hline
-        & & & & \multicolumn{6}{c}{Fraction of runs with $p < 0.01$} \\
-        Sampler & $M$ & $\delta \ln {\cal Z}$ & sd & Gaussian & Multi-scale & Log & Likelihood & Distance & Never moved \\
-        \hline
-""" + "\n".join(rows) + r"""
-        \hline
-    \end{tabular}
-\end{table*}
-"""
-    with open(path, "w") as f:
-        f.write(table)
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--quick", action="store_true")
-    args = parser.parse_args()
-    runs = 20 if args.quick else RUNS
-    results = []
-    for i, (kind, M) in enumerate(CASES):
-        r = run_case(kind, M, seed=i, runs=runs)
-        results.append(r)
-        dz = np.array(r["dlogz"])
-        print(f"{kind:6s} M={M:3d}  dlnZ={dz.mean():+.3f}±{dz.std(ddof=1) / np.sqrt(len(dz)):.3f} "
-              f"sd={dz.std(ddof=1):.3f}  fail: median-G={np.mean(np.abs(r['t_median']) > 2.576):.2f} "
-              f"bank={np.mean(np.array(r['p_bank']) < 0.01):.2f} log={np.mean(np.abs(r['t_log']) > 2.576):.2f} "
-              f"like={np.mean(np.array(r['like_p']) < 0.01):.2f} dist={np.mean(np.array(r['dist_p']) < 0.01):.2f} "
-              f"never-moved={np.mean(np.array(r['never_moved']) > 0):.2f}", flush=True)
-    if not args.quick:
-        os.makedirs("results", exist_ok=True)
-        with open("results/comb_runs.json", "w") as f:
-            json.dump(results, f)
-        write_table(results, "comb_table.tex")
-        print("wrote results/comb_runs.json and comb_table.tex")

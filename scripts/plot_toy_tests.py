@@ -1,5 +1,5 @@
-"""Draft figure summarising the toy-run table: which tests flag the runs, and the
-damage to the evidence, as a function of chain length n.
+"""Whole-run summary of the toy runs (toy_tests.pdf): which tests flag the runs,
+and the damage to the evidence, as a function of chain length n.
 
 Reads results/toy_runs.json; runs nothing.
 
@@ -17,8 +17,11 @@ from collections import defaultdict
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.colors
 import matplotlib.patches
+import matplotlib.ticker
 import numpy as np
+from scipy import stats
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paper_style  # noqa: E402
@@ -40,7 +43,7 @@ TESTS = [
     ("Multi-scale", lambda r: r["bank_p"] < 0.01, "#257de0", "-"),
     ("Log score", lambda r: abs(r["t_log"]) > Z, "#f47230", (0, (5, 1.5))),
     ("Distance index", lambda r: r["dist_rank_p"] < 0.01, "#00b894", (0, (1, 1.2))),
-    ("Gaussian (median bandwidth)", lambda r: abs(r["t_rbf"]) > Z, "#f2a600", (0, (5, 1.5, 1, 1.5))),
+    ("Gaussian\n(median bandwidth)", lambda r: abs(r["t_rbf"]) > Z, "#f2a600", (0, (5, 1.5, 1, 1.5))),
     ("Likelihood index", lambda r: r["like_p"] < 0.01, "#ee7fac", (0, (2.5, 1.5))),
     ("Never moved", lambda r: r["repeats"] > 0, "#1f1f1e", (0, (0.6, 1.2))),
     ("RJD mean $< 1.1$", lambda r: r["rjd_geo_mean"] < 1.1, "#008a17", (0, (6, 1.5, 1, 1.5, 1, 1.5))),
@@ -63,8 +66,6 @@ CMAPS = {"rwm": matplotlib.colors.LinearSegmentedColormap.from_list("rw", ["#f4f
 fig, axes = plt.subplots(2, 3, figsize=(7.0, 4.3), constrained_layout=True,
                          gridspec_kw=dict(height_ratios=[1.75, 1]))
 
-
-from scipy import stats  # noqa: E402
 _dof = 7  # eight runs per row
 BAND = tuple(np.sqrt(stats.chi2.ppf([0.025, 0.975], _dof) / _dof))
 
@@ -129,7 +130,7 @@ for col, (target, title) in enumerate(TARGETS):
     if col == 0:
         ax.set_ylabel(r"$\ln {\cal Z}$ scatter / quoted")
 
-# Key for the split cells, above the right-hand grid.
+# Key for the split cells, above the left-hand grid.
 kax = axes[0, 0].inset_axes([-0.1, 1.015, 0.075, 0.085])
 for upper, c in ((True, CMAPS["rwm"](0.8)), (False, CMAPS["de"](0.8))):
     tri = triangle(0, 0, upper)

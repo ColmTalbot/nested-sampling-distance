@@ -204,7 +204,6 @@ def run(target_name, n_steps, seed, proposal="rwm"):
 
     log_z = -np.inf
     log_x = 0.0
-    h_info = 0.0
     dead_logl, dead_logw, dead_x0 = [], [], []
     rec = {k: [] for k in ["c_log", "v_log", "c_rbf", "v_rbf", "moved",
                            "dist_rank", "like_rank", "rjd", "duplicate"]}
@@ -215,11 +214,7 @@ def run(target_name, n_steps, seed, proposal="rwm"):
         logl_star = logl[worst]
         log_x_new = -(it + 1) / N_LIVE
         log_w = logl_star + np.log(np.exp(log_x) - np.exp(log_x_new))
-        log_z_new = np.logaddexp(log_z, log_w)
-        h_info = (np.exp(log_w - log_z_new) * logl_star
-                  + np.exp(log_z - log_z_new) * (h_info + log_z) - log_z_new) if np.isfinite(log_z) \
-            else (logl_star - log_z_new)
-        log_z, log_x = log_z_new, log_x_new
+        log_z, log_x = np.logaddexp(log_z, log_w), log_x_new
         dead_logl.append(logl_star)
         dead_logw.append(log_w)
         dead_x0.append(live[worst, 0])
@@ -314,7 +309,10 @@ def run(target_name, n_steps, seed, proposal="rwm"):
     log_z = np.logaddexp(log_z, logsumexp(log_w_live))
     all_logw = np.concatenate([dead_logw, log_w_live])
     all_x0 = np.concatenate([dead_x0, live[:, 0]])
-    post = np.exp(all_logw - logsumexp(all_logw))
+    post = np.exp(all_logw - log_z)
+    # Information H = sum_i p_i ln L_i - ln Z over the dead and final live
+    # points, with p_i the posterior weights.
+    h_info = float(np.sum(post * np.concatenate([dead_logl, logl])) - log_z)
     bank_t_max, bank_p = bank_p_value(*(sum(b[i] for b in bank_blocks) for i in range(3)))
     bank_window_p = [bank_p_value(b[0], b[1], b[2])[1] for b in bank_blocks if b[3] >= WINDOW // 2]
     return dict(

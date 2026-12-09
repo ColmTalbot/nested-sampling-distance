@@ -11,7 +11,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.lines
-import matplotlib.patches
+import matplotlib.ticker
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

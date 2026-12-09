@@ -1,4 +1,4 @@
-"""Plot the windowed test statistic T (Gaussian score) for the toy runs, and on a
+"""Plot the windowed test statistic T (Gaussian score) for the toy runs, and on
 the same axis the distance insertion index test in the same windows as
 |z| = Phi^{-1}(1 - p/2), which is on the same scale as T.  Pass --cumulative to
 plot the index test over all iterations up to the end of each window instead."""
@@ -10,7 +10,6 @@ from collections import defaultdict
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import matplotlib.lines
 import matplotlib.ticker
 import numpy as np
 
