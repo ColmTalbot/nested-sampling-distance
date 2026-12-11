@@ -78,7 +78,7 @@ We define the distance insertion index $R_{\iter}$ as the number of pairs of poi
 Under ${\cal H}_{0}$, and provided the start point is chosen uniformly from the surviving live points (Section~\ref{sec:implementation}), all $N$ points are independent draws from $\pi_{\iter}$, so relabelling them does not change their joint distribution, and the pair $(\theta_{j}, \varphi)$ is equally likely to hold any place in the list:
 $R_{\iter}$ is uniform on $\{0, \dots, N(N - 1)/2 - 1\}$ (Lemma~1(c), Appendix~\ref{app:lemma1}).
 We use the Mahalanobis distance with a diagonal covariance matrix given by the variance in each dimension of all $N$ points.
-The most common failure is that the new point is closer to the start than an independent point would be, so the index is skewed towards small values.
+The most common case when a chain fails to find an independent point is that the new point is closer to the start than an independent point would be, so the index is skewed towards small values.
 This is particularly clear for multi-modal targets when the proposal cannot easily jump between modes.
 With two well-separated and equally weighted modes, about half of the pairs lie in different modes and are longer than any jump within a mode, so the index of a chain that stays in its starting mode is no more than about half its largest value.
 

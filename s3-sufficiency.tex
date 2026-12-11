@@ -33,7 +33,7 @@ Distances are Euclidean (chordal), with the circle and torus embedded in $\mathb
     $\pi$ is uniform on the circle, and the kernel adds a step with density $q(t) = 1 + \tfrac{1}{4}\cos 2\pi t - \tfrac{1}{2}\cos 4\pi t$ on $[-\tfrac{1}{2}, \tfrac{1}{2})$, which is symmetric and therefore reversible.
     Writing $\rho_{m} = \langle \cos 2\pi m t \rangle_{q}$ for the start/end correlation of $\cos 2\pi m \theta$, we have $\rho_{1} = \tfrac{1}{8}$ and $\rho_{2} = -\tfrac{1}{4}$.
     Since $-\log|2\sin\pi t| = \sum_{m \ge 1} \cos(2\pi m t)/m$, the mean log-distance drift is $\sum_{m} \rho_{m}/m = \tfrac{1}{8} - \tfrac{1}{8} = 0$.
-    The distance distribution does differ here, so a full rank test detects it, test based on the log score does not.
+    The distance distribution does differ here, so a full rank test detects it, a test based on the log score does not.
 
     \item[(D)] \emph{The new point can be too far.}
     $\pi$ is an equal mixture of two well-separated modes, and the kernel draws a fresh point within a mode, switching modes with probability $p$.
@@ -144,7 +144,7 @@ The distance insertion index of Section~\ref{sec:special-cases} only uses the or
 Write $d_{\varphi} = ||\theta_{j} - \varphi||$, and $F_{\iter}(\ell)$ for the probability that two independent draws from $\pi_{\iter}$ are closer together than $\ell$.
 Almost all of the reference pairs are two independent draws from $\pi_{\iter}$, so the fraction of them that are closer together than $\theta_{j}$ and $\varphi$ estimates $F_{\iter}(d_{\varphi})$.
 $F_{\iter}$ is one fixed increasing function of distance, the same wherever the start point is.
-If the index has the right distribution, so does $D$, so every score that depends only on distance, including the Gaussian score, has zero drift, and Proposition~1 gives independence (Corollary~2, Appendix~\ref{app:index}).
+If the index has the right distribution, so does $d_{\varphi}$, so every score that depends only on distance, including the Gaussian score, has zero drift, and Proposition~1 gives independence (Corollary~2, Appendix~\ref{app:index}).
 
 Ranking the jump only among the distances from $\theta_{j}$ to the other live points would also give an exact null, by Lemma~1(a), but not this guarantee.
 The fraction of other live points closer to $\theta_{j}$ than $\varphi$ estimates $\pi_{\iter}\left(B(\theta_{j}, d_{\varphi})\right)$, the prior mass of the ball centred on the start point that reaches out to the new point.

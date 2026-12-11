@@ -21,7 +21,7 @@ Writing ${\cal L}(X)$ for the inverse of this relation, the evidence becomes a o
     {\cal Z}(d | {\cal M}) = \int_{0}^{1} dX\, {\cal L}(X).
 \end{equation}
 The central insight of nested sampling is that one can approximate this one-dimensional integral by drawing an initial pool of ``live'' points from the full prior volume and repeatedly replacing the lowest likelihood point with a new point with a higher likelihood drawn from the prior distribution.
-At each replacement the enclosed prior volume shrinks by a factor whose distribution is known, so the volumes $X_{i}$ can be estimated and the integral approximated by numerical quadrature
+At each replacement, the enclosed prior volume shrinks by a factor whose distribution is known, so the volumes $X_{i}$ can be estimated and the integral approximated by numerical quadrature
 \begin{equation}
     {\cal Z}(d | {\cal M}) \approx \sum_{i} {\cal L}_{i} w_{i}, \qquad w_{i} = X_{i-1} - X_{i}.
 \end{equation}
@@ -42,8 +42,9 @@ Implementing this algorithm requires specifying a few things:
     Existing tests check necessary conditions, but none guarantees that the new point is an independent draw.
 \end{itemize}
 
-In this work we focus on the widely used class of implementations that generate each new point by running a Markov chain Monte Carlo (MCMC) chain, starting from one of the current live points.
-The analysis assumes that the live points remain independent draws from the constrained prior; for a reversible chain this requires that the new point is independent of the point the chain started from, and existing tests cannot establish this.
+In this work, we focus on the widely used class of implementations that generate each new point by running a Markov chain Monte Carlo (MCMC) chain, starting from one of the current live points.
+The analysis assumes that the live points remain independent draws from the constrained prior, a core assumption of nested sampling; for a reversible chain, this requires that the new point is independent of the point the chain started from, and existing tests cannot establish this.
+If the live points at any iteration deviate from the expected distribution, we should not expect the volume compression rate underlying the nested sampling to hold in general, and any proposal method that uses the current live points, will provide further biased draws.
 For example, the likelihood insertion index test of~\citet{Fowlie2020} is not guaranteed to detect a sampler that returns a tiny perturbation of a randomly chosen live point.
 
 In Section~\ref{sec:framework} we state what a test of chain-based replacement should check, derive an exact per-iteration null distribution for any score, and show that existing tests, including the likelihood insertion index test and distance-based diagnostics, are special cases.
