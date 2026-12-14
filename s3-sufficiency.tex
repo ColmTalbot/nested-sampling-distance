@@ -62,7 +62,7 @@ The second line compares the actual transition density with that of a perfect sa
 $\Delta > 0$ means too close, $\Delta < 0$ too far, and $\Delta = 0$ correct on average.
 
 \paragraph{Chains that never overshoot.}
-Three of the counterexamples above all have some function of position (\emph{feature}) that is negatively correlated between the start and end of the chain.
+Three of the counterexamples above have some function of position (\emph{feature}) that is negatively correlated between the start and end of the chain.
 We call a reversible chain of $n$ steps \emph{positive} if this never happens:
 \begin{equation}\label{eq:positivity}
     {\rm Cov}\left(f(\theta_{j}), f(\varphi)\right) \ge 0
@@ -71,7 +71,7 @@ We call a reversible chain of $n$ steps \emph{positive} if this never happens:
 A positive kernel never systematically \emph{overshoots}: for every feature, a start point that is high in that feature never makes the end point tend to be low in it.
 
 Any reversible chain run for an even number of steps is positive (Lemma~2, Appendix~\ref{app:positive}).
-To see why, consider the state of the chain $\psi$ at after $m$ of the $2m$ steps.
+To see why, consider the state of the chain $\psi$ after $m$ of the $2m$ steps.
 We can write
 \begin{align}
     \pi_{i}(\theta_{j}) p_{2m}(\varphi \,|\, \theta_{j})
@@ -116,7 +116,7 @@ where $C(\xi)$ is the cross-power spectrum of the start and new points
     C(\xi) = {\rm Cov}\left(\cos \xi \cdot \theta_{j}, \cos \xi \cdot \varphi\right)
     + {\rm Cov}\left(\sin \xi \cdot \theta_{j}, \sin \xi \cdot \varphi\right).
 \end{equation}
-We know that the covariance is non-negative and so and $\tilde{k}$ is strictly positive, therefore the drift is only zero when the covariance is zero at every scale.
+We know that the covariance is non-negative and so $\tilde{k}$ is strictly positive, therefore the drift is only zero when the covariance is zero at every scale.
 Without positivity some covariances are negative and can cancel the positive ones, as in examples (B)--(D).
 
 We only require the score is positive at all scales, not how large it is.

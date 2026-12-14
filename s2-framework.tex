@@ -15,7 +15,7 @@ We write $N \equiv n_{\rm live}$ for the number of live points and $n \equiv n_{
 After the dead point is removed there are $N - 1$ surviving live points.
 One of them, $\theta_{j}$, is chosen uniformly at random as the start of the chain, and the remaining $N - 2$ survivors, excluding both $\theta_{j}$ and the dead point, form the set ${\cal C}_{\iter}$ of other live points.
 We write $p_{n}(\varphi \,|\, \theta_{j})$ for the probability density of the new point $\varphi$ after $n$ steps, given that the chain started at $\theta_{j}$.\footnote{A Metropolis chain can reject every proposal, so $p_{n}$ generally contains a delta function at $\varphi = \theta_{j}$. This changes nothing below except where we say so; Appendix~\ref{app:proofs} uses notation that handles it directly.}
-We assume throughout that chain is invariant; it evolves one point drawn from the constrained prior into another point drawn from the same distribution,
+We assume throughout that the chain is invariant; it evolves one point drawn from the constrained prior into another point drawn from the same distribution,
 \begin{equation}\label{eq:invariance}
     \int d^{D}\theta_{j}\, \pi_{\iter}(\theta_{j})\, p_{n}(\varphi \,|\, \theta_{j}) = \pi_{\iter}(\varphi).
 \end{equation}
@@ -66,15 +66,15 @@ Similarly, for a model with an exact symmetry the test cannot tell which mode a 
 \paragraph{Jump distances.}
 A related diagnostic is the relative jump distance (RJD) of~\citet{Buchner2014b,Buchner2024}, the Mahalanobis distance between the start and end of the walk, divided by a reference distance.
 Specifically, the RJD uses a bootstrap estimate of the typical nearest-neighbour separation between live points.
-A nested sampling analysis is summarised by the geometric mean of the RJD and by the fraction of jumps with RJD $> 1$; \citet{Buchner2024} associate trustworthy runs empirically with a geometric mean above 1.1, or a fraction above 0.7.
+A nested sampling analysis is summarised by the geometric mean of the RJD and by the fraction of jumps with RJD $> 1$; \citet{Buchner2024} associates trustworthy runs empirically with a geometric mean above 1.1, or a fraction above 0.7.
 The geometric mean is the exponential of the average log jump distance relative to $\log r$, so it is closely related to the log-distance score of Section~\ref{sec:choice-of-score}, centred on a fixed reference scale rather than on the distances from the same start point to the other live points.
 The RJD targets a walk that does not travel far enough from its start, but because it compares the jump with a single typical scale its thresholds must be calibrated empirically.
 \citet{Buchner2024} motivates the RJD by the expected squared jump distance, which corresponds to the score $-||x - y||^{2}$ discussed in Section~\ref{sec:scores-qualify}, and describes good mixing in this sense as necessary, but not sufficient, for a correct result.
 
 \paragraph{Distance insertion index.}
 
-A natural combination of the previous two tests, is to rank the jump distance with the distances between other pairs of live points.
-We define the distance insertion index $R_{\iter}$ as the number of pairs of points of $\{\theta_{j}\} \cup {\cal S}_{\iter}$, other than $(\theta_{j}, \varphi)$, that are closer together than $\theta_{j}$ and $\varphi$.
+A natural combination of the previous two tests is to rank the jump distance with the distances between other pairs of live points.
+We define the distance insertion index $R_{\iter}$ as the number of pairs of live points, other than $(\theta_{j}, \varphi)$, that are closer together than $\theta_{j}$ and $\varphi$.
 Under ${\cal H}_{0}$, and provided the start point is chosen uniformly from the surviving live points (Section~\ref{sec:implementation}), all $N$ points are independent draws from $\pi_{\iter}$, so relabelling them does not change their joint distribution, and the pair $(\theta_{j}, \varphi)$ is equally likely to hold any place in the list:
 $R_{\iter}$ is uniform on $\{0, \dots, N(N - 1)/2 - 1\}$ (Lemma~1(c), Appendix~\ref{app:lemma1}).
 We use the Mahalanobis distance with a diagonal covariance matrix given by the variance in each dimension of all $N$ points.

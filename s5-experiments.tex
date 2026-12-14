@@ -40,13 +40,13 @@ Case F, the positive kernel whose mean insertion index is exactly correct, is de
 \paragraph{Sampler.}
 We implemented a minimal nested sampler so that every detail of the replacement step is under our control.
 The prior is uniform on the unit hypercube in $D = 5$ dimensions, and we use $N = 250$ live points.
-We use three proposals, that satisfy the CRISP condition:
+We use three proposals that satisfy the CRISP condition:
 \begin{itemize}
     \item \emph{Exact}: an independent draw from the analytically known constrained prior.
     \item \emph{Random walk} (RW): a Gaussian step with standard deviation in each dimension $2.38/\sqrt{D}$ times that of the other live points.
     \item \emph{Differential evolution} (DE): following the ensemble proposal of the {\tt dynesty}~\citep{Speagle2020} sampler in {\tt Bilby}~\citep{Ashton2019}, a step $\gamma(\theta_{a} - \theta_{b})$ for two distinct points $\theta_{a}$ and $\theta_{b}$ of ${\cal C}_{\iter}$ drawn at random, with $\gamma = 1$ with probability one half, allowing jumps between modes, and otherwise $\gamma = (2.38/\sqrt{2D})\,g$ with $g$ drawn from a gamma distribution with shape 4 and scale $1/4$.
 \end{itemize}
-For the last, we use chain lengths $n = 2, 8, 32$ and $128$.
+For the last two we use chain lengths $n = 2, 8, 32$ and $128$.
 Proposition~2 therefore applies.
 The quoted uncertainty on $\ln {\cal Z}$ is $\sqrt{H/N}$.
 
@@ -89,9 +89,7 @@ Fig.~\ref{fig:toy-tests} summarises the whole-run results and Fig.~\ref{fig:toy-
     \centering
     \includegraphics[width=\linewidth]{toy_drift_windows.pdf}
     \caption{
-        Summaries of two test statistics $T_{\cal W}$ for the Gaussian score and the distance insertion index in windows of $N = 250$ iterations,
-        for each toy target (columns), proposal (rows) and chain length (median over eight runs).
-        Every iteration is included.
+        Summaries of two test statistics $T_{\cal W}$ for the Gaussian score and the distance insertion index in windows of $N = 250$ iterations for each toy target (columns), proposal (rows) and chain length (median over eight runs).
         The black curves are the exact reference sampler and the grey dashed lines mark $\pm 2.58$,
         the two-sided $p = 0.01$ level for a single window.
         For the distance insertion index, we use $|z| = \Phi^{-1}(1 - p/2)$.
@@ -155,7 +153,7 @@ The \emph{sticky} kernel takes two steps of a Gaussian random walk in $\psi$ wit
 The reflected walk is reversible, positive and always moves, and moving to a random mode is a projection, so the kernel is positive and Proposition~1 applies.
 Within each mode the chain barely moves, so it damages the evidence in the same way for every $M$, but for $M > 1$ the distance from the start to the new point is set mostly by which mode the new point lands in.
 The exact sampler instead draws $\psi$ uniformly from $(-a_{\iter}, a_{\iter})$.
-We use $N = 100$ live points, 800 iterations per run and 400 runs for each of values of $M \in [1, 300]$, compute every test over the whole run, and calibrate the multi-scale test with $B = 500$ relabellings.
+We use $N = 100$ live points, 800 iterations per run and 400 runs for each value of $M \in [1, 300]$, compute every test over the whole run, and calibrate the multi-scale test with $B = 500$ relabellings.
 
 Fig.~\ref{fig:comb} shows the results.
 Every test is calibrated for the exact sampler: averaged over all $M$ and all five tests, it flags 0.99 percent of runs at the $p < 0.01$ level.
