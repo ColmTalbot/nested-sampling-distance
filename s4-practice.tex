@@ -82,7 +82,11 @@ For a continuous $\pi_{\iter}$, ${\rm Pr}(\varphi = \theta_{j}) = 0$ under ${\ca
 We therefore report the number of these iterations as a separate, exact test.
 These iterations are left out of the log-score statistics to avoid the divergences.
 Repeated points also affect the evidence estimate directly.
-When the second copy of a repeated point is removed, the prior volume enclosed by the likelihood threshold does not shrink, whereas the standard estimate assumes it shrinks by a factor of about $e^{-1/N}$, so a run with many repeated points overestimates the compression.
+If the chain is equally likely to not move regardless of the start point, there is no systematic bias in the evidence estimate of posterior samples, just an increased variance.
+However, typically the chain is more likely to not accept any proposed points in specific regions of the space.
+For example, small modes that are separated from the bulk of the live points.
+In this case, the live points (and posterior samples) will be over concentrated in those regions, and the evidence estimate will be biased.
+In addition, the live set is no longer a set of independent draws, so proposals that use the live points are affected as well (Section~\ref{sec:whole-run}).
 
 \subsection{Summary of the procedure}\label{sec:recipe}
 

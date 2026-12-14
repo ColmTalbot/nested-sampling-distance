@@ -150,6 +150,8 @@ Ranking the jump only among the distances from $\theta_{j}$ to the other live po
 The fraction of other live points closer to $\theta_{j}$ than $\varphi$ estimates $\pi_{\iter}\left(B(\theta_{j}, d_{\varphi})\right)$, the prior mass of the ball centred on the start point that reaches out to the new point.
 For a fixed distance this mass depends on where the start point is, so that index measures distance in a unit that changes from place to place, and we have neither a proof nor a counterexample of its sufficiency on a general target.
 The choice of reference pairs also matters for the null: the pairs must either include those containing $\theta_{j}$ or $\varphi$, as ours do, or share no point with each other, because the distances of overlapping pairs of the other live points alone are correlated and their index is not uniform.
+With $N$ live points the index takes finitely many values, so a uniform index pins down the distribution of $F_{\iter}(d_{\varphi})$ only in the large-$N$ limit.
+About $4/N$ of the reference pairs contain $\theta_{j}$ or $\varphi$, so the index is a function of distance alone only up to terms of order $1/N$; a random set of disjoint pairs of the other live points removes these terms, but gives only about $N/2$ reference distances rather than about $N^{2}/2$, and so resolves short distances much worse.
 
 Moreover, a single summary of the index can fail even for a positive kernel.
 Take $\pi$ uniform on the circle and a step with density $q(t) = 1 + 0.9\cos 4\pi t$ on $[-\tfrac{1}{2}, \tfrac{1}{2})$ (case F).
@@ -159,12 +161,6 @@ Its Fourier coefficients are proportional to $[1 - (-1)^{m}]/m^{2}$, which vanis
 The mean index is therefore exactly that of a perfect sampler, even though the new point depends on the start.
 In simulation (case F in Table~\ref{tab:sufficiency-checks}) the standardised mean index is $-0.4$, while the full index distribution (KS $p \approx 0$) and the log score ($T = +50$) both detect the dependence.
 The full distribution of the index must therefore be tested, not only its mean.
-
-With $N$ live points the index takes finitely many values, so a uniform index pins down the distribution of $F_{\iter}(d_{\varphi})$ only in the large-$N$ limit.
-About $4/N$ of the reference pairs contain $\theta_{j}$ or $\varphi$, so the index is a function of distance alone only up to terms of order $1/N$; a random set of disjoint pairs of the other live points removes these terms, but gives only about $N/2$ reference distances rather than about $N^{2}/2$, and so resolves short distances much worse.
-Finally, proposals that use the other live points need the split described in Section~\ref{sec:ensemble}.
-
-% We still base the test on a score, because its drift has a size and a sign (Section~\ref{sec:drift-size}) and it can be run at several length scales (Section~\ref{sec:multi-scale}), which matters when the dependence is confined to short scales (Section~\ref{sec:comb}).}
 
 \subsection{Proposals built from the other live points}\label{sec:ensemble}
 

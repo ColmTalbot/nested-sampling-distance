@@ -75,8 +75,8 @@ Fig.~\ref{fig:toy-tests} summarises the whole-run results and Fig.~\ref{fig:toy-
         Whole-run results for the toy targets ($N = 250$, $D = 5$, eight runs for each target, proposal and chain length $n$).
         Top: the number of the eight runs that each test flags.
         Each cell is split into two triangles, for the random walk (upper left, blue) and differential evolution (lower right, orange).
-        The multi-scale, log-score, distance insertion index, Gaussian-score and likelihood insertion index tests flag a run at the $p < 0.01$ level over the whole run, with the two-sided test $|T| > 2.58$ for the scores;
-        ``never moved'' flags a run in which any chain returned its start point;
+        ``Never moved'' flags a run in which any chain returned its start point;
+        the likelihood insertion index, distance insertion index, Gaussian-score, multi-scale and log-score tests flag a run at the $p < 0.01$ level over the whole run, with the two-sided test $|T| > 2.58$ for the scores;
         and the two rows for the relative jump distance (RJD) of \citet{Buchner2024} flag a run whose geometric mean is below 1.1 and one whose fraction of jumps with RJD $> 1$ is below 0.7.
         The exact sampler is flagged by no test in any run.
         Bottom: the standard deviation of $\ln {\cal Z}$ over the eight runs divided by the mean quoted uncertainty $\sqrt{H/N}$.
