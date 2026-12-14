@@ -43,9 +43,9 @@ Implementing this algorithm requires specifying a few things:
 \end{itemize}
 
 In this work, we focus on the widely used class of implementations that generate each new point by running a Markov chain Monte Carlo (MCMC) chain, starting from one of the current live points.
-The analysis assumes that the live points remain independent draws from the constrained prior, a core assumption of nested sampling; for a reversible chain, this requires that the new point is independent of the point the chain started from, and existing tests cannot establish this.
-If the live points at any iteration deviate from the expected distribution, we should not expect the volume compression rate underlying the nested sampling to hold in general, and any proposal method that uses the current live points, will provide further biased draws.
-For example, the likelihood insertion index test of~\citet{Fowlie2020} is not guaranteed to detect a sampler that returns a tiny perturbation of a randomly chosen live point.
+The analysis assumes that the live points remain independent draws from the constrained prior, a core assumption in nested sampling; for a reversible chain, this requires that the new point is independent of the point the chain started from, and existing tests cannot establish this.
+For example, the likelihood insertion index test of~\citet{Fowlie2020} is not guaranteed to detect a sampler that returns a tiny perturbation of a randomly chosen live point. 
+In addition to affecting volume estimation, if the live points at any iteration deviate from the expected distribution, any proposal method that uses the current live points will provide further biased draws.
 
 In Section~\ref{sec:framework} we state what a test of chain-based replacement should check, derive an exact per-iteration null distribution for any score, and show that existing tests, including the likelihood insertion index test and distance-based diagnostics, are special cases.
 In Section~\ref{sec:sufficiency} we show that tests based on distance scores are not sufficient in general, and prove that they become sufficient when the $n$-step Markov kernel is positive.
