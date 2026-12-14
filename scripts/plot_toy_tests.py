@@ -38,14 +38,15 @@ NS = [2, 8, 32, 128]
 Z = 2.576
 
 # Failure rule for each test in a single run, matching the toy-runs table.
-# The first five use the colours and line styles of the comb figure.
+# Rows follow the order in which the flowchart (Fig. 1) applies the tests;
+# tests the flowchart does not use come last.
 TESTS = [
-    ("Multi-scale", lambda r: r["bank_p"] < 0.01, "#257de0", "-"),
-    ("Log score", lambda r: abs(r["t_log"]) > Z, "#f47230", (0, (5, 1.5))),
+    ("Never moved", lambda r: r["repeats"] > 0, "#1f1f1e", (0, (0.6, 1.2))),
+    ("Likelihood index", lambda r: r["like_p"] < 0.01, "#ee7fac", (0, (2.5, 1.5))),
     ("Distance index", lambda r: r["dist_rank_p"] < 0.01, "#00b894", (0, (1, 1.2))),
     ("Gaussian\n(median bandwidth)", lambda r: abs(r["t_rbf"]) > Z, "#f2a600", (0, (5, 1.5, 1, 1.5))),
-    ("Likelihood index", lambda r: r["like_p"] < 0.01, "#ee7fac", (0, (2.5, 1.5))),
-    ("Never moved", lambda r: r["repeats"] > 0, "#1f1f1e", (0, (0.6, 1.2))),
+    ("Multi-scale", lambda r: r["bank_p"] < 0.01, "#257de0", "-"),
+    ("Log score", lambda r: abs(r["t_log"]) > Z, "#f47230", (0, (5, 1.5))),
     ("RJD mean $< 1.1$", lambda r: r["rjd_geo_mean"] < 1.1, "#008a17", (0, (6, 1.5, 1, 1.5, 1, 1.5))),
     ("RJD fraction $< 0.7$", lambda r: r["rjd_frac_gt1"] < 0.7, "#ec4647", (0, (3, 1, 3, 3))),
 ]

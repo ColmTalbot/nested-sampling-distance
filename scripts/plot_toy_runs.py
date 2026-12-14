@@ -1,7 +1,8 @@
 """Plot the windowed test statistic T (Gaussian score) for the toy runs, and on
 the same axis the distance insertion index test in the same windows as
 |z| = Phi^{-1}(1 - p/2), which is on the same scale as T.  Pass --cumulative to
-plot the index test over all iterations up to the end of each window instead."""
+plot the index test over all iterations up to the end of each window instead.
+Pass --sliding for overlapping windows (N iterations, moved 50 at a time)."""
 import json
 import os
 import sys
@@ -17,6 +18,24 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paper_style  # noqa: E402
 
 R = json.load(open("results/toy_runs.json"))
+# --sliding: overlapping windows of N iterations moved STRIDE iterations at a
+# time, recomputed from the per-iteration terms in results/toy_per_iteration.npz
+# (written by toy_per_iteration.py).
+SLIDING = "--sliding" in sys.argv
+STRIDE = 50
+if SLIDING:
+    from toy_nested_sampling import N_LIVE, WINDOW, ks_abs_z  # noqa: E402
+    per_it = np.load("results/toy_per_iteration.npz")
+    for r in R:
+        key = f"{r['target']}_{r['proposal']}_{r['n_steps']}_{r['seed']}"
+        c, v = per_it[key + "_c_rbf"], per_it[key + "_v_rbf"]
+        ranks = per_it[key + "_dist_rank"]
+        assert np.array_equal(ranks, r["dist_rank"]), key   # same run as toy_runs.json
+        u = (ranks + np.random.default_rng(1).uniform(size=ranks.size)) / (N_LIVE * (N_LIVE - 1) // 2)
+        r["windows"] = [dict(start=a, stop=a + WINDOW,
+                             t_rbf=float(c[a:a + WINDOW].sum() / np.sqrt(v[a:a + WINDOW].sum())),
+                             dist_z=ks_abs_z(u[a:a + WINDOW]), dist_z_cum=ks_abs_z(u[:a + WINDOW]))
+                        for a in range(0, len(c) - WINDOW + 1, STRIDE)]
 groups = defaultdict(list)
 for r in R:
     groups[(r["target"], r["proposal"], r["n_steps"])].append(r)
@@ -88,6 +107,6 @@ labels[0] = r"$T_{\cal W}$: exact"
 labels[1] = Z_NAME + ": exact"
 fig.legend(handles, labels, frameon=False, loc="outside lower center", ncol=len(handles) // 2)
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
-out = args[0] if args else "toy_drift_windows.pdf"
+out = args[0] if args else ("toy_drift_windows_sliding.pdf" if SLIDING else "toy_drift_windows.pdf")
 fig.savefig(out, dpi=200)
 print("wrote", out)
