@@ -78,7 +78,7 @@
 % Title of the paper, and the short title which is used in the headers.
 % Keep the title short and informative.
 % \title[Proposals for Nested Sampling]{Choosing proposal distributions for Nested Sampling:\\{\color{red} Title needs work...}}
-\title{A necessary and sufficient criterion for MCMC-based nested sampling}
+\title{A necessary and sufficient criterion for live-point independence in MCMC-based nested sampling}
 
 % The list of authors, and the short list which is used in the headers.
 % If you need two or more lines of authors, add an extra line using
@@ -107,13 +107,14 @@ $^{3}$School of Mathematical Sciences, University of Southampton, UK
 % Abstract of the paper
 \begin{abstract}
 Nested sampling is widely used in astrophysics, and many implementations generate each new live point by running a short Markov chain from an existing live point.
-The analysis assumes that the live points remain independent draws from the constrained prior, which requires each new point to be independent of its start point.
+Reliable inference requires that the live points remain independent draws from the constrained prior, which requires each new point to be independent of its start point.
 Existing diagnostics can detect failures but cannot confirm success.
-For example, the likelihood insertion index test of \citet{Fowlie2020} can pass if the new point is a small perturbation of the start point, or the chain does not move between disconnected modes.
-We show that its ranking argument holds for any score comparing a point with the start of the chain, such as the distance between them, giving tests with an exact null distribution at every iteration for any number of live points.
-No single distance score is sufficient in general: we construct samplers that pass such tests while remaining dependent on their start point.
-We then prove that suitable distance scores are sufficient if the chain targets the constrained prior, takes an even number of steps fixed in advance, and satisfies a simple symmetry condition (reversibility), which holds for many widely used MCMC proposals, including ensemble proposals that exclude the start point.
-The result is a consistent test of a necessary and sufficient condition, together with an estimate of the size of any dependence, which we demonstrate on toy problems.
+For example, the likelihood insertion index test of \citet{Fowlie2020} can pass if the new point is a small perturbation of the start point.
+We show that its ranking argument holds for any score comparing a point with the start of the chain, such as the distance between them, giving tests with an exact null distribution at every iteration.
+Distance scores alone are not sufficient in general: we construct samplers that pass such tests while remaining dependent on their start point.
+We then prove that, for a reversible sampler that takes an even, pre-specified number of steps, the expected value of a suitable distance score equals that of an independent draw if and only if the new point is independent of its start.
+The resulting test also estimates the size of any dependence, but cannot resolve dependence on scales smaller than the separation between live points.
+On a series of toy problems, we demonstrate that our tests detect dependence that existing tests miss.
 \end{abstract}
 
 % Select between one and six entries from the list of approved keywords.

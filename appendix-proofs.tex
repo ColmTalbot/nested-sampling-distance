@@ -16,14 +16,12 @@ The joint distribution of the start and end points, and the distribution they wo
     \qquad
     P_{\iter} = \pi_{\iter} \otimes \pi_{\iter}.
 \end{equation}
-Here $\otimes$ denotes the product distribution, $P_{\iter}(dx, dy) = \pi_{\iter}(dx)\, \pi_{\iter}(dy)$ (two independent draws).
 Because $K_{\iter}$ leaves $\pi_{\iter}$ invariant, both marginals of $J_{\iter}$ equal $\pi_{\iter}$ whenever the live points are correctly distributed.
 The property we want to guarantee at each iteration is
 \begin{equation}\label{eq:h0}
-    {\cal H}_{0}: \quad K^{n}_{\iter}(x, \cdot) = \pi_{\iter} \text{ for } \pi_{\iter}\text{-a.e. } x
+    {\cal H}_{0}: \quad K^{n}_{\iter}(x, \cdot) = \pi_{\iter} \text{ for } \pi_{\iter}\text{-almost every } x
     \iff J_{\iter} = P_{\iter}.
 \end{equation}
-Here ``$\pi_{\iter}$-a.e.'' (almost every) means for all start points except possibly a set with zero prior probability.
 
 If the kernel depends on the other live points, we write $K_{\iter, c}$, where $c$ denotes the other live points ${\cal C}_{\iter}$ and the dead point, and the property must hold for each value of $c$:
 \begin{equation}\label{eq:h0-c}
@@ -45,7 +43,7 @@ For a non-reversible kernel ${\cal H}_{0}$ is sufficient but not necessary; all 
 
 \paragraph{Lemma 1 (permutation invariance).}
 Let ${\cal S}_{\iter} = {\cal C}_{\iter} \cup \{\varphi\}$.
-Under ${\cal H}_{0}$ (in the form of Eq.~\eqref{eq:h0-c} if the kernel depends on the other live points), and with the live points i.i.d.\ from $\pi_{\iter}$ given the threshold, the joint distribution of the $N - 1$ points of ${\cal S}_{\iter}$ given $\theta_{j}$ is permutation invariant (in statistical terms, the points are exchangeable).
+Under ${\cal H}_{0}$ (in the form of Eq.~\eqref{eq:h0-c} if the kernel depends on the other live points), and with the live points i.i.d.\ from $\pi_{\iter}$ given the threshold, the joint distribution of the $N - 1$ points of ${\cal S}_{\iter}$ given $\theta_{j}$ is permutation invariant.
 Consequently, for any score $s(x, y)$:
 (a) the rank of $s(\theta_{j}, \varphi)$ among $\{s(\theta_{j}, y)\}_{y \in {\cal S}_{\iter}}$ is uniform on $\{0, \dots, N - 2\}$;
 (b) the centred score $s(\theta_{j}, \varphi) - (N - 1)^{-1}\sum_{y \in {\cal S}_{\iter}} s(\theta_{j}, y)$ has mean zero; and
@@ -97,7 +95,7 @@ for a constant $a$ and a symmetric measure $\mu$ on $\mathbb{R}^{D} \setminus \{
 Then $\Delta^{k}_{\iter} \ge 0$, with equality if and only if ${\cal H}_{0}$ holds.
 
 \emph{Proof.}
-Since $1 - \cos(\xi \cdot r) \ge 0$, Tonelli's theorem (which allows the order of integration to be exchanged for a non-negative integrand; e.g.\ \citealt[theorem~2.37]{Folland1999}) gives $\iiint [1 - \cos(\xi \cdot (x - y))]\, \mu(d\xi)\, d(J_{\iter} + P_{\iter}) = \iint (a - k)\, d(J_{\iter} + P_{\iter})$, which is finite by (iii).
+Since $1 - \cos(\xi \cdot r) \ge 0$, Tonelli's theorem gives $\iiint [1 - \cos(\xi \cdot (x - y))]\, \mu(d\xi)\, d(J_{\iter} + P_{\iter}) = \iint (a - k)\, d(J_{\iter} + P_{\iter})$, which is finite by (iii).
 We may therefore substitute Eq.~\eqref{eq:score-representation} into Eq.~\eqref{eq:drift-formal} and exchange the order of integration.
 $J_{\iter} - P_{\iter}$ has total mass zero (both distributions integrate to one), so the constants $a$ and $-1$ integrate to zero, and
 \begin{align}
@@ -108,10 +106,10 @@ $J_{\iter} - P_{\iter}$ has total mass zero (both distributions integrate to one
 where $e_{\xi}(x) = e^{\mathrm{i} \xi \cdot x}$ and we have used that $\mu$ is symmetric and $A$ is self-adjoint.
 Since $g(\xi) = C(\xi)$ of Eq.~\eqref{eq:cross-power}, this is Eq.~\eqref{eq:drift-spectral}.
 Each $g(\xi) \ge 0$ by (i), so $\Delta^{k}_{\iter} \ge 0$.
-The function $g$ is continuous (by dominated convergence, since $|e_{\xi}| = 1$ and $A$ is bounded on $L^{2}(\pi_{\iter})$; dominated convergence allows a limit to be taken inside an integral whose integrand is bounded by an integrable function, e.g.\ \citealt[theorem~2.24]{Folland1999}, and $A$ is bounded because it changes the size of any feature by at most a fixed factor).
-If $\Delta^{k}_{\iter} = 0$ and $g(\xi_{0}) > 0$ for some $\xi_{0}$, then $g > 0$ on a neighbourhood of $\xi_{0}$, which has positive $\mu$-measure (positive weight under $\mu$) because $\mu$ has full support, a contradiction.
+The function $g$ is continuous (by dominated convergence, since $|e_{\xi}| = 1$ and $A$ is bounded on $L^{2}(\pi_{\iter})$).
+If $\Delta^{k}_{\iter} = 0$ and $g(\xi_{0}) > 0$ for some $\xi_{0}$, then $g > 0$ on a neighbourhood of $\xi_{0}$, which has positive $\mu$-measure because $\mu$ has full support, a contradiction.
 Hence $g(\xi) = ||A^{1/2} e_{\xi}||^{2} = 0$ for every $\xi$.
-The characters (plane waves) $e_{\xi}$ span a dense subspace of $L^{2}(\pi_{\iter})$ (any feature can be approximated arbitrarily well by sums of plane waves, by uniqueness of the Fourier--Stieltjes transform), so $A^{1/2} = 0$, hence $A = 0$ and $K^{n}_{\iter} = \Pi$.
+The $e_{\xi}$ span a dense subspace of $L^{2}(\pi_{\iter})$, by uniqueness of the Fourier transform.
 The converse is Lemma~1(b). $\square$
 
 On a bounded parameter space $g$ is real-analytic (equal to its Taylor series, so it cannot vanish on an open region without vanishing everywhere), so it is enough for the support of $\mu$ to have non-empty interior ($\mu$ gives positive weight to some open region of wavevectors).
@@ -132,13 +130,12 @@ Any fixed positive-definite linear map applied before taking the norm (for examp
 The endpoints are excluded deliberately.
 At $\alpha = 2$, $-||x - y||^{2} = 2 x \cdot y$ plus single-argument terms, so $\Delta = 2\,{\rm tr}\,{\rm Cov}(\theta_{j}, \varphi)$ only sees linear correlation of the coordinates.
 In terms of Eq.~\eqref{eq:score-representation}, all of its weight sits at zero frequency, so it is blind to dependence at every other frequency.
-This is the score behind the expected squared jump distance (Section~\ref{sec:special-cases}); for positive kernels it is non-negative, but it is not sufficient.
 For $\alpha > 2$ the score is not conditionally positive definite (it has no representation of the form of Eq.~\eqref{eq:score-representation}).
 
 \paragraph{The log score.}
 The log-distance score $-\log||x - y||$ does not have the form of Eq.~\eqref{eq:score-representation} with an absolutely convergent integral, but it is the limit of rescaled energy-distance scores, $(1 - ||r||^{\alpha})/\alpha \to -\log||r||$ as $\alpha \to 0$.
 On a bounded region, $|(1 - ||r||^{\alpha})/\alpha| \le |\log||r||| + C$ for $0 < \alpha \le 1$ and a constant $C$, so if (iii) holds for the log score, dominated convergence gives $\Delta^{\log}_{\iter} = \lim_{\alpha \to 0} \Delta^{(\alpha)}_{\iter}/\alpha \ge 0$, where $\Delta^{(\alpha)}_{\iter}$ is the energy-distance drift.
-For equality, $\Delta^{(\alpha)}_{\iter}/\alpha = (C_{\alpha, D}/\alpha) \int |\xi|^{-D-\alpha} g(\xi)\, d\xi$ with $C_{\alpha, D}/\alpha$ tending to a positive constant, so by Fatou's lemma (for non-negative integrands, the integral of a limit is at most the limit of the integrals; e.g.\ \citealt[lemma~2.18]{Folland1999}) $\Delta^{\log}_{\iter} = 0$ implies $\int |\xi|^{-D} g(\xi)\, d\xi = 0$, hence $g = 0$ and ${\cal H}_{0}$ holds as before.
+For equality, $\Delta^{(\alpha)}_{\iter}/\alpha = (C_{\alpha, D}/\alpha) \int |\xi|^{-D-\alpha} g(\xi)\, d\xi$ with $C_{\alpha, D}/\alpha$ tending to a positive constant, so by Fatou's lemma $\Delta^{\log}_{\iter} = 0$ implies $\int |\xi|^{-D} g(\xi)\, d\xi = 0$, hence $g = 0$ and ${\cal H}_{0}$ holds as before.
 Condition (iii) is essential here: for a chain that returns its start point with positive probability, $-\log||x - y||$ is infinite on a set of positive $J_{\iter}$-probability and $\Delta^{\log}_{\iter} = +\infty$.
 Since any Metropolis chain of finite length can reject every proposal, this is why we base the test on a bounded score in practice (Section~\ref{sec:choice-of-score}).
 

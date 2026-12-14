@@ -47,7 +47,7 @@ We use three proposals that satisfy the CRISP condition:
     \item \emph{Differential evolution} (DE): following the ensemble proposal of the {\tt dynesty}~\citep{Speagle2020} sampler in {\tt Bilby}~\citep{Ashton2019}, a step $\gamma(\theta_{a} - \theta_{b})$ for two distinct points $\theta_{a}$ and $\theta_{b}$ of ${\cal C}_{\iter}$ drawn at random, with $\gamma = 1$ with probability one half, allowing jumps between modes, and otherwise $\gamma = (2.38/\sqrt{2D})\,g$ with $g$ drawn from a gamma distribution with shape 4 and scale $1/4$.
 \end{itemize}
 For the last two we use chain lengths $n = 2, 8, 32$ and $128$.
-Proposition~2 therefore applies.
+Both use the other live points, but not the start point, so Proposition~2 therefore applies.
 The quoted uncertainty on $\ln {\cal Z}$ is $\sqrt{H/N}$.
 
 \paragraph{Targets.}
@@ -89,7 +89,7 @@ Fig.~\ref{fig:toy-tests} summarises the whole-run results and Fig.~\ref{fig:toy-
     \centering
     \includegraphics[width=\linewidth]{toy_drift_windows.pdf}
     \caption{
-        Summaries of two test statistics $T_{\cal W}$ for the Gaussian score and the distance insertion index in windows of $N = 250$ iterations for each toy target (columns), proposal (rows) and chain length (median over eight runs).
+        $T_{\cal W}$ for the Gaussian score and the distance insertion index in windows of $N = 250$ iterations for each toy target (columns), proposal (rows) and chain length (median over eight runs).
         The black curves are the exact reference sampler and the grey dashed lines mark $\pm 2.58$,
         the two-sided $p = 0.01$ level for a single window.
         For the distance insertion index, we use $|z| = \Phi^{-1}(1 - p/2)$.

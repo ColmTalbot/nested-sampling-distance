@@ -1,9 +1,9 @@
 \section{Introduction}
 
-Since the introduction of the nested sampling algorithm~\citep{Skilling2004} over two decades ago, it has become a vital part of the toolkit employed in astrophysics and beyond~\citep[see][for a review]{Buchner2021a}.
-In gravitational-wave astronomy, for example, it is routinely used to characterise individual observations~\citep{Veitch2015, Ashton2019, Romero2020}.
+Since the introduction of the nested sampling algorithm~\citep{Skilling2004} over two decades ago, it has become a key algorithm employed in astrophysics and beyond~\citep[see][for a review]{Buchner2021a}.
+% In gravitational-wave astronomy, for example, it is routinely used to characterise individual observations~\citep{Veitch2015, Ashton2019, Romero2020}.
 Its ability to compute the Bayesian evidence for different models also makes it a natural tool for model selection.
-Key to the uptake of the algorithm has been the development and public release of a range of implementations and extensions of the original algorithm~\citep[e.g.,][]{Feroz2009, Buchner2014a, Veitch2015, Brewer2016, Speagle2020, CPNest, Buchner2021b, Williams2021}.
+Key to the uptake of the algorithm has been the development and public release of a range of implementations and extensions of the original algorithm~\citep[e.g.,][]{Feroz2009, Buchner2014a, Veitch2015, Brewer2016, Speagle2020, Buchner2021b, CPNest, Williams2021}.
 
 The nested sampling algorithm computes the Bayesian evidence ${\cal Z}$ (a.k.a., the marginal likelihood) for data $d$ given a model ${\cal M}$
 \begin{equation}
@@ -35,7 +35,7 @@ Implementing this algorithm requires specifying a few things:
 \begin{itemize}
     \item The size of the pool of live points.
     In principle, nested sampling can be performed with a single live point, however, such an analysis will be subject to significant numerical uncertainties.
-    In addition, as we will see later, having a large pool of live points can make sampling from the constrained prior much more efficient.
+    In addition, having a large pool of live points can make sampling from the constrained prior much more efficient.
     Further, the number of live points does not have to be fixed during the analysis and can be adaptively tuned to optimise either the calculation of the evidence or posterior~\citep[e.g.,][]{Higson2019a}.
     \item When to terminate the algorithm.
     There is no fundamental point at which the nested sampling analysis is finished, although many useful criteria have been proposed and implemented, see~\cite{Speagle2020} for a detailed discussion of different termination conditions.
@@ -50,8 +50,9 @@ The analysis assumes that the live points remain independent draws from the cons
 For example, the likelihood insertion index test of~\citet{Fowlie2020} is not guaranteed to detect a sampler that returns a point very close to a randomly chosen live point. 
 In addition to affecting volume estimation, if the live points at any iteration deviate from the expected distribution, any proposal method that uses the current live points will provide further biased draws.
 
-In Section~\ref{sec:framework} we state what a test of chain-based replacement should check, derive an exact per-iteration null distribution for any score, and show that existing tests, including the likelihood insertion index test and distance-based diagnostics, are special cases.
+In Section~\ref{sec:framework} we state what a test of chain-based replacement should check, derive an exact per-iteration null distribution for any score, and show that some existing tests are special cases of this framework.
 In Section~\ref{sec:sufficiency} we show that tests based on distance scores are not sufficient in general, and prove that they become sufficient when the $n$-step Markov kernel is positive.
-We describe the resulting calibrated test, an estimate of the size of any dependence, and rules for implementations in Section~\ref{sec:practice}.
+We then present rules implementations should follow to satisfy our conditions.
+We describe the resulting calibrated test, an estimate of the size of any dependence in Section~\ref{sec:practice}.
 We present numerical experiments in Section~\ref{sec:experiments} and discuss limitations and previous work in Section~\ref{sec:discussion}.
 In the main text we focus on the intuition behind each result, and collect the formal statements and proofs in Appendix~\ref{app:proofs}.

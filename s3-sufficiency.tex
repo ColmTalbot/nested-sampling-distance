@@ -196,7 +196,6 @@ The assumptions that Propositions~1 and~2 make about the sampler translate into 
 \begin{itemize}
     \item[(C)] \emph{Current start.}
     Start each chain from one of the $N - 1$ surviving live points, chosen uniformly at random, and run it with the current likelihood threshold.
-    Chains launched together from one live set and used at later iterations satisfy this at the iteration they were launched from.
     \item[(R)] \emph{Reversible steps.}
     Each step must leave $\pi_{\iter}$ invariant and satisfy detailed balance, for example a symmetric proposal accepted if and only if it lies inside the prior bounds and above the likelihood threshold.
     \item[(I)] \emph{Independent proposal.}

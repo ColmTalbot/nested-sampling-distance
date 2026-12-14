@@ -5,7 +5,6 @@
 \subsection{Choice of score}\label{sec:choice-of-score}
 
 Proposition~1 applies to any score satisfying conditions (ii) and (iii) of Appendix~\ref{app:prop1}, under the same condition on the sampler.
-
 We consider three, each a decreasing function of distance.
 \begin{itemize}
     \item \emph{Gaussian} (Eq.~\ref{eq:score-gaussian}).
@@ -20,7 +19,7 @@ We consider three, each a decreasing function of distance.
     We therefore use the log score only on iterations in which the chain moved, to measure the size of any dependence.
     Leaving out those iterations conditions on an event whose probability depends on the start point, so this use is not covered by Proposition~1.
 \end{itemize}
-We scale each coordinate by its standard deviation over $\{\theta_{j}\} \cup {\cal S}_{\iter}$ and set the Gaussian bandwidth $h$ to the median distance between pairs of these points.
+We scale each coordinate by its standard deviation over the new live points ${\cal S}_{\iter}$ and set the Gaussian bandwidth $h$ to the median distance between pairs of these points.
 Because both treat the new point and the other live points identically, Lemma~1 still holds exactly, and because both use all the points rather than only their distances from $\theta_{j}$, they settle to fixed values as $N$ grows, so the score approaches the fixed form that Proposition~1 assumes.
 
 \subsection{A calibrated test}\label{sec:calibrated-test}

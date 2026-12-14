@@ -4,7 +4,7 @@
 
 \section{Testing chain-based replacement}\label{sec:framework}
 
-There is a rich and continuing discussion of diagnostics for nested sampling~\citep[e.g.,][]{Buchner2014b, Higson2019b, Buchner2021a, Fowlie2020}.
+There is a rich and continuing discussion of diagnostics for nested sampling~\citep[e.g.,][]{Buchner2014b, Higson2019b, Fowlie2020, Buchner2021a}.
 In this section we set out what a diagnostic for chain-based replacement should check, and show that a single permutation-invariance argument gives an exact per-iteration null distribution for a broad family of tests.
 Existing tests, and the natural distance-based ones, are special cases of this family.
 
@@ -54,7 +54,7 @@ We consider three such scores, compared in Section~\ref{sec:choice-of-score}:
     k(x, y) &= -\log||x - y|| &\text{(log distance)}. \label{eq:score-log}
 \end{align}
 
-\subsection{Existing tests as special cases}\label{sec:special-cases}
+\subsection{Relation to existing tests}\label{sec:special-cases}
 
 \paragraph{Likelihood insertion index.}
 \citet{Fowlie2020} showed that if each new point is an independent draw from the constrained prior, its insertion index (the number of live points with lower likelihood) is uniformly distributed, and compared the observed indices with this distribution to obtain a $p$-value.
@@ -67,8 +67,8 @@ Similarly, for a model with an exact symmetry the test cannot tell which mode a 
 A related diagnostic is the relative jump distance (RJD) of~\citet{Buchner2014b,Buchner2024}, the Mahalanobis distance between the start and end of the walk, divided by a reference distance.
 Specifically, the RJD uses a bootstrap estimate of the typical nearest-neighbour separation between live points.
 A nested sampling analysis is summarised by the geometric mean of the RJD and by the fraction of jumps with RJD $> 1$; \citet{Buchner2024} associates trustworthy runs empirically with a geometric mean above 1.1, or a fraction above 0.7.
-The geometric mean is the exponential of the average log jump distance relative to $\log r$, so it is closely related to the log-distance score of Section~\ref{sec:choice-of-score}, centred on a fixed reference scale rather than on the distances from the same start point to the other live points.
-The RJD targets a walk that does not travel far enough from its start, but because it compares the jump with a single typical scale its thresholds must be calibrated empirically.
+The geometric mean is the exponential of the average log jump distance relative to the typical distance, so it is closely related to the log-distance score of Section~\ref{sec:choice-of-score}, centred on a fixed reference scale rather than on the distances from the same start point to the other live points.
+The RJD targets a walk that does not travel far enough from its start, but because it compares the jump with a single scale its thresholds must be calibrated empirically.
 \citet{Buchner2024} motivates the RJD by the expected squared jump distance, which corresponds to the score $-||x - y||^{2}$ discussed in Section~\ref{sec:scores-qualify}, and describes good mixing in this sense as necessary, but not sufficient, for a correct result.
 
 \paragraph{Distance insertion index.}
