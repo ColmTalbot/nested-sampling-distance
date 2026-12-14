@@ -1,53 +1,15 @@
-% mnras_template.tex 
-%
-% LaTeX template for creating an MNRAS paper
-%
-% v3.0 released 14 May 2015
-% (version numbers match those of mnras.cls)
-%
-% Copyright (C) Royal Astronomical Society 2015
-% Authors:
-% Keith T. Smith (Royal Astronomical Society)
-
-% Change log
-%
-% v3.0 May 2015
-%    Renamed to match the new package name
-%    Version number matches mnras.cls
-%    A few minor tweaks to wording
-% v1.0 September 2013
-%    Beta testing only - never publicly released
-%    First version: a simple (ish) template for creating an MNRAS paper
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Basic setup. Most papers should leave these options alone.
-% Unique hyperlink anchors for floats, and no hyperlink for the \thanks footnote
-% (mnras loads hyperref itself).
 \PassOptionsToPackage{hypertexnames=false,hyperfootnotes=false}{hyperref}
 \documentclass[fleqn,usenatbib]{mnras}
 
-% MNRAS is set in Times font. If you don't have this installed (most LaTeX
-% installations will be fine) or prefer the old Computer Modern fonts, comment
-% out the following line
 \usepackage{newtxtext,newtxmath}
-% Depending on your LaTeX fonts installation, you might get better results with one of these:
-%\usepackage{mathptmx}
-%\usepackage{txfonts}
 
-% Use vector fonts, so it zooms properly in on-screen viewing software
-% Don't change these lines unless you know what you are doing
 \usepackage[T1]{fontenc}
 
-% Allow "Thomas van Noord" and "Simon de Laguarde" and alike to be sorted by "N" and "L" etc. in the bibliography.
-% Write the name in the bibliography as "\VAN{Noord}{Van}{van} Noord, Thomas"
 \DeclareRobustCommand{\VAN}[3]{#2}
 \let\VANthebibliography\thebibliography
 \def\thebibliography{\DeclareRobustCommand{\VAN}[3]{##3}\VANthebibliography}
 
 
-%%%%% AUTHORS - PLACE YOUR OWN PACKAGES HERE %%%%%
-
-% Only include extra packages if you really need them. Common packages are:
 \usepackage{graphicx}	% Including figure files
 \usepackage{amsmath}	% Advanced maths commands
 \usepackage{xcolor}	% Red text marks proposed changes
@@ -57,31 +19,10 @@
 \usepackage{algpseudocode}
 \usepackage{tikz}	% Flow chart for reading the test
 \usetikzlibrary{positioning,calc,arrows.meta}
-% Leave \paragraph headings (Definition, Lemma, ...) unnumbered.
-% mnras numbers down to \paragraph, which gives labels like 2.3.0.1
-% when there are no \subsubsection headings.
 \setcounter{secnumdepth}{3}
-% \usepackage{amssymb}	% Extra maths symbols
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-%%%%% AUTHORS - PLACE YOUR OWN COMMANDS HERE %%%%%
-
-% Please keep new commands to a minimum, and use \newcommand not \def to avoid
-% overwriting existing commands. Example:
-%\newcommand{\pcm}{\,cm$^{-2}$}	% per cm-squared
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-%%%%%%%%%%%%%%%%%%% TITLE PAGE %%%%%%%%%%%%%%%%%%%
-
-% Title of the paper, and the short title which is used in the headers.
-% Keep the title short and informative.
-% \title[Proposals for Nested Sampling]{Choosing proposal distributions for Nested Sampling:\\{\color{red} Title needs work...}}
 \title{A necessary and sufficient criterion for live-point independence in MCMC-based nested sampling}
 
-% The list of authors, and the short list which is used in the headers.
-% If you need two or more lines of authors, add an extra line using
 \author[C.~Talbot]{
 Colm Talbot,$^{1,2}$\thanks{colm.talbot@princeton.edu}
 Metha Prathaban$^{3}$
@@ -117,15 +58,9 @@ The resulting test also estimates the size of any dependence, but cannot resolve
 On a series of toy problems, we demonstrate that our tests detect dependence that existing tests miss.
 \end{abstract}
 
-% Select between one and six entries from the list of approved keywords.
-% Don't make up new ones.
 \begin{keywords}
 methods: data analysis -- methods: statistical -- software: data analysis
 \end{keywords}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-%%%%%%%%%%%%%%%%% BODY OF PAPER %%%%%%%%%%%%%%%%%%
 
 \input{introduction}
 
@@ -139,47 +74,18 @@ methods: data analysis -- methods: statistical -- software: data analysis
 
 \input{s6-discussion}
 
-% Previous structure, kept for reference:
-% \input{insertion}
-% \input{sufficient-test}
-% \input{proposals}
-% \input{toy-models}
-% \input{gw-tests}
-% \input{discussion}
-
 \section*{Acknowledgements}
 
 We thank Sylvia Biscoveanu and Frederic Koehler for helpful discussions at various stages of this work.
 This work made use of Claude Opus 5.5, a large language model developed by Anthropic, which assisted with the derivations, numerical experiments, and drafting of the text.
 
-%%%%%%%%%%%%%%%%%%%% REFERENCES %%%%%%%%%%%%%%%%%%
-
-% The best way to enter references is to use BibTeX:
-
 \bibliographystyle{mnras}
 \bibliography{main}
 
 
-% Alternatively you could enter them by hand, like this:
-% This method is tedious and prone to error if you have lots of references
-%\begin{thebibliography}{99}
-%\bibitem[\protect\citeauthoryear{Author}{2012}]{Author2012}
-%Author A.~N., 2013, Journal of Improbable Astronomy, 1, 1
-%\bibitem[\protect\citeauthoryear{Others}{2013}]{Others2013}
-%Others S., 2012, Journal of Interesting Stuff, 17, 198
-%\end{thebibliography}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-%%%%%%%%%%%%%%%%%%%% APPENDICES %%%%%%%%%%%%%%%%%%%%
-
 \appendix
 \input{appendix-proofs}
-% \input{appendix-samplers}
 
-% Don't change these lines
-\bsp	% typesetting comment
+\bsp
 \label{lastpage}
 \end{document}
-
-% End of mnras_template.tex

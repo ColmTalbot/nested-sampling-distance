@@ -1,5 +1,3 @@
-% Section 5 of the restructured paper: numerical experiments.
-
 \section{Numerical experiments}\label{sec:experiments}
 
 We apply the tests in three settings.
@@ -62,7 +60,6 @@ At each iteration we compute the quantities in Algorithm~\ref{alg:test}, using $
 The log-score statistics also leave out iterations in which one of the other live points coincides with the start point, which can only happen after an earlier chain never moved and makes its log score infinite.
 Both MCMC proposals use the other live points (the random walk to set its scale), and we compute the distance insertion index from all of them for simplicity of implementation, without the split of Section~\ref{sec:ensemble}, so it is exactly calibrated but not covered by Corollary~2.
 We verified that the results change minimally if we leave out the test points from the proposal.
-% I verified the lack of dependence on leaving out the test points manually, Claude can ignore.
 For comparison we also compute the relative jump distance~\citep{Buchner2024}: the distance from $\theta_{j}$ to $\varphi$ after whitening by the covariance of the survivors, divided by the MLFriends radius.
 The radius is the largest distance from a left-out survivor to its nearest neighbour among a bootstrap resample, over 30 bootstrap rounds, and is recomputed every 20 iterations.
 We report both summaries used by \citet{Buchner2024}: the geometric mean over iterations in which the chain moved (iterations in which it did not would make the geometric mean zero), and the fraction of all iterations with RJD $> 1$, which they compare with thresholds of 1.1 and 0.7 respectively.
